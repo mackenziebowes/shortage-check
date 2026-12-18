@@ -13,8 +13,9 @@ Live site: <https://mackenziebowes.github.io/shortage-check/>
 - **Coast to coast** — every province ranked by its own ratio, with R4, R8, vacancy rate, and a 2015–2026 sparkline.
 - **The long view** — R8 vs. R4 vs. R1 since 1998, on 12-month averages.
 - **Some industries are tighter than others** — the honest caveat: vacancy rates by industry, including where pressure is real.
+- **Who is actually being left out?** — immigrant unemployment by years since landing; R5 by immigrant status from the LFS public-use microdata file (derived, indicative); why R5 barely moves while R8 is the broad measure; age and gender context; and six short answers with caveats.
 - **The pocket test** — four questions to ask before accepting a shortage claim.
-- **The receipts** — sources, formulas, limitations, and a downloadable dataset.
+- **The receipts** — sources, formulas, limitations, and downloadable datasets.
 
 ## Run it locally
 
@@ -31,36 +32,45 @@ Or:
 python3 -m http.server 4173 --bind 127.0.0.1 --directory site
 ```
 
-It must be served over HTTP (not opened as a `file://` URL) so `data/labour.json` can be fetched.
+It must be served over HTTP (not opened as a `file://` URL) so `data/labour.json` and `data/questions.json` can be fetched.
 
 ## Refresh the data
 
 ```bash
-./scripts/update-data.sh              # downloads fresh StatCan tables, rebuilds site/data/labour.json
-./scripts/update-data.sh --use-cache  # reuses .cache/statcan zips
+./scripts/update-data.sh              # downloads fresh StatCan tables + latest LFS PUMF, rebuilds both JSON files
+./scripts/update-data.sh --use-cache  # reuses .cache/statcan zips and .cache/borealis files
+python3 pipeline/verify.py            # recomputes and validates against cached source files
 ```
 
-The pipeline uses only the Python standard library and writes a compact, validated JSON file. It fails loudly if a source table changes shape or stops publishing.
+The pipeline uses only the Python standard library and writes compact, validated JSON files:
+
+- `site/data/labour.json` — original R1–R8, Labour Force Survey, job vacancy and industry series.
+- `site/data/questions.json` — immigrant-by-years-since-landing table, derived PUMF R5 by immigrant status, NILF/discouraged/involuntary part-time counts, age and gender context.
+
+It fails loudly if a source table changes shape or stops publishing. **PUMF/Borealis outage policy:** discovering and downloading the monthly LFS PUMF from Borealis is best-effort. If Borealis or the PUMF download/parse fails, `fetch_data.py` logs a warning and carries forward the last good PUMF-derived fields (`pumf_r5`, `why_r5_moves`) from the existing `questions.json`, while still refreshing the StatCan-derived fields. If no previous PUMF data exists, those fields are omitted and the site keeps its built-in snapshot. StatCan CSV tables are always fetched fresh (or reused with `--use-cache`).
 
 ### Automated tracking
 
 `.github/workflows/update.yml` runs every **Friday at 13:17 UTC** (after the usual 08:30 ET Labour Force Survey release), and can also be triggered manually:
 
-1. downloads the four Statistics Canada tables;
-2. rebuilds `site/data/labour.json` and validates it;
-3. commits the refreshed JSON only if the source data changed (the build timestamp is preserved when nothing else moved);
-4. deploys `site/` to GitHub Pages.
+1. downloads the StatCan tables and discovers/downloads the latest English LFS PUMF on Borealis;
+2. rebuilds `site/data/labour.json` and `site/data/questions.json` and validates them;
+3. runs `pipeline/verify.py` to recheck totals and source values against the downloaded files;
+4. commits the refreshed JSON only if source data changed (the `meta.generated_at` timestamp is preserved when nothing else moved, so unchanged weeks create no commit);
+5. deploys `site/` to GitHub Pages.
 
-The browser never scrapes StatCan directly. It loads the small, cached JSON that the scheduled job rebuilds.
+The browser never scrapes StatCan or Borealis directly. It loads the small, cached JSON that the scheduled job rebuilds.
 
 ## Sources
 
-| Series | Statistics Canada table | Notes |
+| Series | Source | Notes |
 | --- | --- | --- |
-| Supplementary unemployment rates R1–R8 | [14-10-0077-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410007701) | Monthly, unadjusted; total gender, 15+, Canada and provinces |
-| Labour force characteristics | [14-10-0287-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701) | Monthly, seasonally adjusted; unemployment level and rate |
+| Supplementary unemployment rates R1–R8 | [14-10-0077-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410007701) | Monthly, unadjusted; total gender, 15+, Canada and provinces; also age-group R1/R4/R8 for the age context |
+| Labour force characteristics | [14-10-0287-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701) | Monthly, seasonally adjusted; unemployment level/rate; Women+/Men+ 25–54; 55–64 comparison |
 | Job vacancies, payroll employees, job vacancy rate by province | [14-10-0432-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410043201) | Monthly, seasonally adjusted |
 | Job vacancies by industry | [14-10-0442-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410044201) | Quarterly, unadjusted; top-level NAICS sectors, Canada |
+| Immigrant labour force characteristics by years since landing | [14-10-0471-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410047101) | Monthly, three-month moving average ending the reference month, unadjusted; Canada excluding territories, total gender; 25–54 primary, 15+ for age-composition context |
+| LFS public-use microdata file (PUMF) | Borealis, latest monthly English release (e.g. [doi:10.5683/SP4/FMPFXN](https://doi.org/10.5683/SP4/FMPFXN) for November 2026) | Discovered via the Borealis search API; `.tab` file downloaded to `.cache/borealis/`; weighted with `FINALWT`; used only for derived R5 by immigrant status and NILF/discouraged/involuntary part-time counts |
 
 Definitions of R1–R8 follow Statistics Canada’s [Classification of supplementary unemployment rate](https://www23.statcan.gc.ca/imdb/p3VD.pl?Function=getVD&TVD=1255447&CVD=1255447&CLV=0&MLV=1&D=1). StatCan data are used under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 
@@ -74,27 +84,43 @@ Definitions of R1–R8 follow Statistics Canada’s [Classification of supplemen
 - **Vacancy rate** = job vacancies ÷ (job vacancies + payroll employees).
 - **2019 comparison** = current 12-month average ÷ 2019 average.
 
+### Questions dataset definitions
+
+- **Immigrant unemployment by years since landing** (table 14-10-0471-01): three-month moving average ending the reference month (for November 2026: September–November 2026), unadjusted, Canada excluding territories, total gender. Ages 25–54 is the primary comparison; 15+ is used only to explain age composition, not by years since landing. Landed immigrants and born-in-Canada do not sum to the total population (about 1.9 million aged 15+, 5.4%, are neither). Age-standardised comparisons use direct standardisation to the born-in-Canada 15+ age mix (15–24, 25–54, 55+) from the same table.
+- **PUMF-derived R5 by immigrant status**: weighted with `FINALWT`. `U = LFSSTAT == 3` (unemployed), `LF = LFSSTAT in (1,2,3)` (labour force), `D = LFSSTAT == 4 & YNOLOOK == 6 & AVAILABL == 2` (not in the labour force, wanted work because discouraged, available). R4 = U ÷ LF × 100; R5 = (U + D) ÷ (LF + D) × 100. PUMF `IMMIG` codes: 1 = landed 10 years or less, 2 = landed more than 10 years, 3 = non-immigrant (all non-landed persons, including non-permanent residents). `AGE_12` codes 3–8 = ages 25–54 (the TSV stores these unpadded, e.g. `"3"`–`"8"`).
+- **PUMF caveats**: derived by this project, not an official Statistics Canada series; single unadjusted month; PUMF categories are not table 14-10-0471-01’s categories (different groups and time window) and must not be presented as equivalent. Discouraged-searcher cells for immigrant groups are very small: in November 2026, 25–54 had 2 / 4 / 47 unweighted discouraged searchers (landed ≤10 / >10 / non-immigrant), with weighted 1,057 and 1,736 for the two immigrant groups (below StatCan’s 1,500 suppression threshold for Canada). Immigrant-group R5−R4 increments are under 0.1 point and are indicative only. Approximate R4 SEs for 25–54 are about ±0.5 pp (≤10), ±0.4 pp (>10) and ±0.16 pp (non-immigrant). Weighted 15+ totals reproduce published November unadjusted R4 (5.974% → 6.0%) and R5 (6.097% → 6.1%).
+- **Why R5 barely moves**: R5 adds only discouraged searchers (weighted 29,431 people, 97 sample records in November 2026; 0.13% of the labour force, 6.6% of the 442,725 NILF who wanted work for any reason). R8 also includes the waiting group and a full-time-equivalent portion of involuntary part-time work; it is a labour-underutilization measure, not a headcount. Involuntary part-time count from the PUMF (`WHYPT` 6 or 7, employed part-timers who wanted full-time work) is 692,214 in November 2026.
+- **Age/gender context**: R1/R4/R8 age figures are trailing 12-month averages of unadjusted monthly rates (table 14-10-0077-01). Employment/participation by age are a three-month moving average ending the reference month, unadjusted, total population (table 14-10-0471-01); for 55+, most of the low employment rate reflects the retired 65+ share — ages 55–64 employment is 63.8% seasonally adjusted (64.0% unadjusted) in November 2026 (table 14-10-0287-01). Women+/Men+ 25–54 are seasonally adjusted from table 14-10-0287-01; the 0.2-point unemployment difference is within sampling error and the aggregates do not measure discrimination.
+
 ## What this does and does not claim
 
 The argument is deliberately narrow: **in the national aggregate, there are far more unemployed people than open jobs, so “labour shortage” cannot be true as a blanket statement.** It can still be true in a specific occupation, region, or wage bracket. The page says so, shows where industry pressure is highest, and treats R8 as a wider measure rather than “the true rate.”
 
-It does not allege motive or call anyone a liar. The test is simple enough to apply to any shortage claim: which rate, how many workers per open job, where, at what wage, and who is still left out.
+Immigrant, gender and age gaps are described, not causally explained. Narrowing by years since landing is cross-sectional (different arrival cohorts at one point in time), not longitudinal; it is consistent with a settlement/Canadian-experience effect, not proof of a first-job filter. Statistics Canada aggregate outcomes cannot test hiring decisions, discrimination or hidden employer screens; that would need correspondence/résumé audits, job-ad experiments or linked application-to-hire funnel data.
+
+The page does not allege motive or call anyone a liar. The test is simple enough to apply to any shortage claim: which rate, how many workers per open job, where, at what wage, and who is still left out.
 
 ## Files
 
 ```text
-pipeline/fetch_data.py        StatCan download + parse + validate → site/data/labour.json
+pipeline/fetch_data.py        StatCan + Borealis download/parse/validate → site/data/labour.json + questions.json
+pipeline/verify.py            recompute checks vs cached source files and internal JSON consistency
 site/index.html               narrative and markup
-site/styles.css               visual system and responsive layout
+site/styles.css               visual system and responsive layout (original sections)
+site/questions.css            styles for the "Who is left out?" section only
 site/app.js                   bindings, SVG charts, interactions, copy-receipt
+site/questions.js             bindings, bars/tables/toggle for the questions section
 site/data/labour.json         generated dataset (also downloadable from the page)
+site/data/questions.json      generated questions dataset
 site/assets/fonts/            self-hosted Fraunces, Instrument Sans, IBM Plex Mono
 scripts/update-data.sh        convenience wrapper for the pipeline
 scripts/serve.sh              local preview server
-.github/workflows/update.yml  weekly refresh + GitHub Pages deploy
+.github/workflows/update.yml  weekly refresh + verify + GitHub Pages deploy
 ```
 
 ## Data shape (`site/data/labour.json`)
+
+Unchanged from the original site:
 
 - `meta`: latest reference months, generation timestamp, source table list, notes.
 - `geographies`: Canada + 10 provinces.
@@ -104,9 +130,19 @@ scripts/serve.sh              local preview server
 - `ratio[geo]`: `[[YYYY-MM, ratio, unemployed_persons, vacancies, unemployment_rate, vacancy_rate], …]`.
 - `sectors`: latest quarter, all-industries total, and top-level industry rows with vacancy rate, vacancies, and offered hourly wage.
 
+## Data shape (`site/data/questions.json`)
+
+- `meta`: `generated_at`, `latest` reference months (`rates`, `immigrants`, `lfs`, `pumf`), `sources`, and methodology/caveat `notes`.
+- `immigrant_landing`: `month`, `window_start`, `window_end`, `basis`, `groups` (four landing/born groups, 25–54 rates only), `aggregates` (`landed_all`, `born_canada` with 25–54 and 15+ unemployment/employment/participation), `population_age` (total-population age rates), `age_shares_15_plus`, `standardized_15_plus` (direct standardisation to born-in-Canada age mix), `outside_comparison_groups`.
+- `pumf_r5`: `month`, `basis`, `source` (DOI, title, publication date, version, filename), `categories`, `category_note`, `scopes` (`25_54`, `15_plus`; each has `groups` keyed `landed_le_10`, `landed_gt_10`, `non_immigrant` with `r4`, `r5`, `r5_minus_r4`, gaps, weighted counts, sample counts, plus `all`), `published_check` (published and PUMF weighted totals).
+- `why_r5_moves`: `month`, trailing-window `window_start`/`window_end`, weighted `discouraged`, `nilf_wanted_work`, `labour_force`, shares, `involuntary_part_time`, published `rates_latest` R4–R8 and `rates_avg12`, `nilf_reasons`, and `r5_minus_r4_pp`.
+- `age_context`: R1/R4/R8 trailing 12-month age groups (`15_24`, `25_54`, `55_plus`), window months, employment/participation rates from 14-10-0471-01, and `older_55_64` comparison from 14-10-0287-01.
+- `gender_context`: `month`, `basis`, `groups` (`women`, `men`, `total` with unemployment/employment/participation rates, seasonally adjusted 25–54).
+- `pumf_r5` and `why_r5_moves` can be `null` only if a PUMF failure occurs with no previous `questions.json` to carry forward.
+
 ## Design notes
 
-- Palette: paper `#f3eee2`, ink `#13221b`, signal red `#df4f2b`, deep green `#0e4b3a`, ochre `#b97f17`.
+- Palette: paper `#f3eee2`, ink `#14221b`, signal red `#df4f2b`, deep green `#0e4b3a`, ochre `#b97f17`.
 - Type: Fraunces (display), Instrument Sans (text), IBM Plex Mono (data labels).
-- Charts are hand-built SVG with pointer, touch, and keyboard (← → Home End) exploration plus expandable yearly data tables.
+- Charts are hand-built SVG with pointer, touch, and keyboard (← → Home End) exploration plus expandable yearly data tables; the questions section adds lightweight CSS bars, a scope toggle for the derived R5 table, and accessible tables.
 - No trackers, cookies, ads, or external runtime requests.

@@ -25,6 +25,7 @@
   <link rel="preload" href="./assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./questions.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -44,6 +45,7 @@
         <a href="#provinces">Provinces</a>
         <a href="#long-view">Long view</a>
         <a href="#industries">Industries</a>
+        <a href="#left-out">Who’s left out</a>
         <a href="#claim-test">Four questions</a>
       </nav>
       <a class="header-status" href="#method" aria-label="Data status and method">
@@ -62,6 +64,7 @@
         <a href="#provinces">Provinces</a>
         <a href="#long-view">Long view</a>
         <a href="#industries">Industries</a>
+        <a href="#left-out">Who’s left out</a>
         <a href="#claim-test">Four questions</a>
         <a href="#method">Method &amp; sources</a>
       </div>
@@ -595,12 +598,463 @@
       </div>
     </section>
 
+    <!-- ───────────────────────── WHO IS LEFT OUT ───────────────────────── -->
+    <section class="section q-section" id="left-out">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span>06</span> Who is left out</p>
+          <div class="section-head-grid">
+            <h2>Who is actually<br><em>being left out?</em></h2>
+            <div class="section-intro">
+              <p class="lede">
+                A national ratio averages over everyone. Newcomers, young people, women and older workers do not
+                meet the same labour market — and the gaps do not all show up in the headline rate.
+              </p>
+              <p>
+                We checked the questions the numbers raise: where the gap is largest, whether it fades with time,
+                which measure shows it, and what aggregate survey data still cannot tell us.
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <p class="q-load-warning" id="q-load-warning" hidden>
+          Live figures for this section could not load; showing the last built-in snapshot.
+        </p>
+
+        <!-- 1. Years since landing -->
+        <div class="q-block" id="q-landing">
+          <div class="q-block-head">
+            <p class="q-kicker">Immigrant unemployment by years since landing · ages 25–54</p>
+            <h3>The gap is smaller for established immigrants — <em>it does not vanish.</em></h3>
+            <p class="q-dek">
+              Unemployment rate by immigrant status, ages 25–54, three-month moving average ending
+              <span data-q="imm-month">Nov 2026</span> (<span data-q="imm-window">Sep–Nov 2026</span>),
+              unadjusted, Canada excluding territories (table 14-10-0471-01). Recent arrivals have the highest
+              rate; the gap narrows for established immigrants but remains above the Canadian-born rate. This is
+              a cross-sectional snapshot of different arrival cohorts, not the same people followed over time.
+            </p>
+          </div>
+          <div class="q-two-col q-landing-grid">
+            <div class="q-card q-bars-card">
+              <div class="q-card-head">
+                <span>Unemployment rate · ages 25–54</span>
+                <span>3-mo avg ending <span data-q="imm-month">Nov 2026</span> · unadjusted</span>
+              </div>
+              <div class="q-bars" id="q-landing-bars" role="img" aria-label="Unemployment rate by years since landing, ages 25 to 54, three-month moving average ending November 2026, unadjusted: landed 5 years or less 7.9 percent, landed more than 5 to 10 years 6.1 percent, landed more than 10 years 5.5 percent, born in Canada 4.3 percent."></div>
+              <p class="q-footnote">
+                Compared with Canadian-born workers, unemployment is
+                <strong>+<span data-q="imm-gap-le5">3.6</span> pts</strong> higher for recent immigrants (≤5 years),
+                <strong>+<span data-q="imm-gap-5-10">1.8</span> pts</strong> at 5–10 years and
+                <strong>+<span data-q="imm-gap-gt10">1.2</span> pts</strong> after 10 years. Three-month moving
+                average ending <span data-q="imm-month">Nov 2026</span> (<span data-q="imm-window">Sep–Nov 2026</span>),
+                unadjusted, Canada excluding territories.
+              </p>
+            </div>
+
+            <div class="q-card q-context-card">
+              <div class="q-card-head">
+                <span>Age composition changes the headline</span>
+                <span>Landed vs born in Canada · 15+ / 25–54</span>
+              </div>
+              <div class="q-table-scroll">
+                <table class="q-table q-context-table">
+                  <thead>
+                    <tr>
+                      <th>Employment rate</th>
+                      <th>15+</th>
+                      <th>25–54</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Landed immigrants</th>
+                      <td><span data-q="imm-emp-15">62.0%</span></td>
+                      <td><strong><span data-q="imm-emp-25">82.4%</span></strong></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Born in Canada</th>
+                      <td><span data-q="imm-born-emp-15">59.1%</span></td>
+                      <td><strong><span data-q="imm-born-emp-25">85.6%</span></strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="q-callout">
+                At 15+, landed immigrants have a <strong>higher</strong> employment rate than Canadian-born
+                workers (<span data-q="imm-emp-15">62.0%</span> vs <span data-q="imm-born-emp-15">59.1%</span>) —
+                because they are concentrated in prime working age (<span data-q="imm-share-landed-2554">53.3%</span>
+                aged 25–54 vs <span data-q="imm-share-born-2554">44.7%</span>; only
+                <span data-q="imm-share-landed-1524">7.6%</span> aged 15–24 vs
+                <span data-q="imm-share-born-1524">16.1%</span>). Standardising to the same age mix removes the
+                reversal (about <span data-q="imm-std-landed-emp">59.1%</span> vs
+                <span data-q="imm-std-born-emp">59.1%</span>). At 25–54, landed immigrants have lower employment
+                (<span data-q="imm-emp-25">82.4%</span> vs <span data-q="imm-born-emp-25">85.6%</span>) and higher
+                unemployment (<span data-q="imm-unemp-25">6.2%</span> vs
+                <span data-q="imm-born-unemp-25">4.3%</span>). About
+                <span data-q="imm-outside-pop">1.9 million</span> people aged 15+
+                (<span data-q="imm-outside-share">5.4%</span>) are neither landed immigrants nor born in Canada
+                and sit outside both comparison groups.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. R5 by immigrant status -->
+        <div class="q-block" id="q-r5-imm">
+          <div class="q-block-head">
+            <p class="q-kicker">R5 by immigrant status · derived and indicative (LFS PUMF)</p>
+            <h3>Is the immigrant gap just <em>discouraged searchers?</em></h3>
+            <p class="q-dek">
+              No — the estimated gap barely changes when discouraged searchers are added. But this breakdown is
+              derived and indicative: the immigrant-group R5 cells rest on very few respondents, and the PUMF
+              categories and single-month window differ from table 14-10-0471-01 above.
+            </p>
+          </div>
+          <div class="q-two-col q-r5-grid">
+            <div class="q-card q-r5-card">
+              <div class="q-r5-toolbar">
+                <div class="q-card-head">
+                  <span>R4 vs R5 by immigrant status</span>
+                  <span><span data-q="pumf-month">Nov 2026</span> · single month · derived</span>
+                </div>
+                <div class="q-toggle" role="group" aria-label="Age group for R5 table">
+                  <button type="button" class="q-toggle-btn is-active" data-q-scope="25_54" aria-pressed="true">25–54</button>
+                  <button type="button" class="q-toggle-btn" data-q-scope="15_plus" aria-pressed="false">15+</button>
+                </div>
+              </div>
+              <div class="q-table-scroll">
+                <table class="q-table q-r5-table">
+                  <thead>
+                    <tr>
+                      <th>PUMF group</th>
+                      <th>R4</th>
+                      <th>R5</th>
+                      <th>R5 − R4</th>
+                      <th>Gap vs non-immigrant<br><span class="q-th-sub">R4 / R5</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="q-r5-body">
+                    <tr>
+                      <th scope="row">Landed ≤10 years</th>
+                      <td>6.8%</td>
+                      <td>6.8%</td>
+                      <td>&lt;0.1</td>
+                      <td><strong>+2.3</strong> / +2.2</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Landed &gt;10 years</th>
+                      <td>5.5%</td>
+                      <td>5.6%</td>
+                      <td>&lt;0.1</td>
+                      <td><strong>+1.1</strong> / +1.0</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Non-immigrant</th>
+                      <td>4.4%</td>
+                      <td>4.6%</td>
+                      <td>+0.1</td>
+                      <td>—</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="q-footnote" id="q-r5-note">
+                Rounded to one decimal; indicative estimates. Ages 25–54 · November 2026 only · unadjusted ·
+                weighted with FINALWT. Derived point estimates: R4 gap
+                <span data-q="r5-gap-r4-exact">2.31</span> pts → R5 gap
+                <span data-q="r5-gap-r5-exact">2.23</span> pts (landed ≤10 vs non-immigrant). Weighted totals
+                (15+): R4 <span data-q="pumf-w-r4">5.974%</span> → published
+                <span data-q="pumf-pub-r4">6.0%</span>; R5 <span data-q="pumf-w-r5">6.097%</span> → published
+                <span data-q="pumf-pub-r5">6.1%</span>.
+              </p>
+            </div>
+            <aside class="q-card q-takeaway">
+              <span class="q-tag">The answer · indicative</span>
+              <div class="q-big-stat">+<span data-q="r5-gap-r4">2.3</span><span class="q-big-unit">pts</span></div>
+              <p class="q-big-caption">
+                R4 gap for landed ≤10 years vs non-immigrants, ages 25–54 (derived point estimate
+                <span data-q="r5-gap-r4-exact">2.31</span>). On R5 the gap is about
+                <strong>+<span data-q="r5-gap-r5">2.2</span> pts</strong> — essentially unchanged.
+              </p>
+              <p class="q-small">
+                R5 barely moves because the group it adds is tiny. The estimated gap is already in official
+                unemployment. With only 2 and 4 discouraged-searcher respondents in the immigrant cells, this PUMF
+                cannot reliably measure differences in discouragement between groups.
+              </p>
+            </aside>
+          </div>
+          <div class="q-caveat">
+            <strong>Derived, indicative — and not the same as table 14-10-0471-01.</strong>
+            R5 by immigrant status is <em>not</em> a published Statistics Canada series; it is derived here from the
+            <a data-q-href="pumf-doi" href="https://doi.org/10.5683/SP4/FMPFXN">LFS public-use microdata file</a>
+            (<span data-q="pumf-title">Labour Force Survey, November 2026 [Canada]</span>;
+            <span data-q="pumf-doi-text">doi:10.5683/SP4/FMPFXN</span>), weighted with FINALWT. PUMF categories
+            are landed ≤10 years, landed &gt;10 years and <em>non-immigrant</em> (all non-landed persons,
+            including non-permanent residents; about <span data-q="pumf-nonimm-pop">24.95 million</span> aged
+            15+) — not table 14-10-0471-01’s ≤5 / &gt;5–10 / &gt;10 / born-in-Canada categories (born in Canada
+            ≈ <span data-q="imm-born-pop">23.00 million</span>). The PUMF is one unadjusted month (November 2026); table 14-10-0471-01 is a
+            three-month average. <strong>Fragility:</strong> ages 25–54 have only
+            <span data-q="pumf-sample-25">2 / 4 / 47</span> unweighted discouraged searchers (landed ≤10 / &gt;10
+            / non-immigrant); the two immigrant cells are weighted
+            <span data-q="pumf-disc-w-le10">1,057</span> and
+            <span data-q="pumf-disc-w-gt10">1,736</span>, below StatCan’s 1,500 suppression threshold for Canada.
+            The R5−R4 increments for the immigrant groups are under 0.1 point, so do not compare discouragement
+            across groups. Approximate R4 SEs for 25–54 are about ±0.5 pp (≤10), ±0.4 pp (&gt;10) and ±0.16 pp
+            (non-immigrant); the ≤10 vs &gt;10 single-month PUMF difference is only about 1.8 SE and not clearly
+            distinguishable. Weighted totals are solid: R4 <span data-q="pumf-w-r4">5.974%</span> → published
+            <span data-q="pumf-pub-r4">6.0%</span>; R5 <span data-q="pumf-w-r5">6.097%</span> → published
+            <span data-q="pumf-pub-r5">6.1%</span>.
+          </div>
+        </div>
+
+        <!-- 3. Why R5 barely moves -->
+        <div class="q-block" id="q-why-r5">
+          <div class="q-block-head">
+            <p class="q-kicker">Why R5 barely moves while R8 does</p>
+            <h3>R5 adds a narrow bucket. <em>R8 is the broad measure.</em></h3>
+            <p class="q-dek">
+              R5 adds only discouraged searchers. The wider gap in R8 comes mainly from the waiting group and the
+              full-time-equivalent portion of involuntary part-time work — alongside discouraged searchers. R5 is
+              a small step above R4; R8 is a labour-underutilization measure, not a headcount.
+            </p>
+          </div>
+          <div class="q-two-col q-why-grid">
+            <div class="q-card q-bars-card">
+              <div class="q-card-head">
+                <span>Published rates, Canada, 15+</span>
+                <span><span data-q="why-month">Nov 2026</span> · unadjusted</span>
+              </div>
+              <div class="q-bars q-bars--ladder" id="q-why-bars" role="img" aria-label="Published unemployment ladder for November 2026: R4 official 6.0 percent, R5 plus discouraged 6.1 percent, R6 plus waiting group 6.4 percent, R7 plus involuntary part-time 7.3 percent, R8 broadest 8.1 percent."></div>
+              <p class="q-footnote">
+                Each measure adds to R4: R5 = discouraged searchers; R6 = waiting group; R7 = involuntary
+                part-timers (in full-time equivalents); R8 = all three combined (discouraged + waiting + FTE
+                portion of involuntary part-time). Trailing 12-month averages
+                (<span data-q="why-window">Dec 2025–Nov 2026</span>): R4
+                <span data-q="why-r4-avg12">6.6%</span>, R8 <span data-q="why-r8-avg12">8.9%</span>. Latest month
+                values above are unadjusted.
+              </p>
+            </div>
+            <div class="q-why-aside">
+              <div class="q-stat-pair">
+                <div class="q-mini-stat">
+                  <span class="q-mini-label">Discouraged searchers</span>
+                  <strong data-q="why-disc">29,431</strong>
+                  <span><span data-q="why-disc-share">0.13%</span> of the labour force · <span data-q="why-disc-share-nilf">6.6%</span> of want-work NILF</span>
+                </div>
+                <div class="q-mini-stat">
+                  <span class="q-mini-label">NILF who wanted work</span>
+                  <strong data-q="why-nilf">442,725</strong>
+                  <span>any reason; about 1 in 15 were discouraged</span>
+                </div>
+              </div>
+              <div class="q-callout q-callout--plain">
+                <p>
+                  About <strong data-q="why-invol">692,214</strong> part-timers wanted full-time work
+                  (involuntary part-time, <span data-q="why-month">Nov 2026</span>). Counted in full-time
+                  equivalents, that is what lifts R7 and R8 far above R4 and R5. Many other people outside the
+                  labour force wanted work but cited school, illness or disability, personal or family
+                  responsibilities, or were awaiting recall or reply — none of those reasons enter R5.
+                </p>
+              </div>
+              <p class="q-small">
+                R5 is not a broad measure of labour slack. It is R4 plus a small, specific group: people who
+                wanted work, were available, and stopped looking because they believed no suitable work was
+                available.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Age / gender -->
+        <div class="q-block" id="q-slack">
+          <div class="q-block-head">
+            <p class="q-kicker">Who bears the slack?</p>
+            <h3>Young workers carry the highest rate. <em>Older and women’s gaps look different.</em></h3>
+            <p class="q-dek">
+              Unemployment, employment and participation rates tell different stories for different groups.
+              Read each on its own terms — and do not read low unemployment as full inclusion or high
+              unemployment as proof of exclusion.
+            </p>
+          </div>
+          <div class="q-card q-age-card">
+            <div class="q-card-head">
+              <span>Age groups, Canada, total gender</span>
+              <span>R4 / R8 · 12-mo avg <span data-q="age-window">Dec 2025–Nov 2026</span></span>
+            </div>
+            <div class="q-age-grid" id="q-age-grid">
+              <article class="q-age-tile">
+                <div class="q-age-head"><span class="q-age-label">15–24</span><span class="q-age-tag">Youth</span></div>
+                <div class="q-age-rates">
+                  <div><span class="q-age-metric">R4 official</span><strong class="q-num-r4">13.4%</strong></div>
+                  <div><span class="q-age-metric">R8 broadest</span><strong class="q-num-r8">18.2%</strong></div>
+                </div>
+                <dl class="q-age-facts">
+                  <div><dt>Employment rate</dt><dd>52.2%</dd></div>
+                  <div><dt>Participation</dt><dd>59.9%</dd></div>
+                </dl>
+                <p class="q-age-note">Highest unemployment; R8 adds a large involuntary part-time margin.</p>
+              </article>
+              <article class="q-age-tile">
+                <div class="q-age-head"><span class="q-age-label">25–54</span><span class="q-age-tag">Prime age</span></div>
+                <div class="q-age-rates">
+                  <div><span class="q-age-metric">R4 official</span><strong class="q-num-r4">5.6%</strong></div>
+                  <div><span class="q-age-metric">R8 broadest</span><strong class="q-num-r8">7.5%</strong></div>
+                </div>
+                <dl class="q-age-facts">
+                  <div><dt>Employment rate</dt><dd>84.1%</dd></div>
+                  <div><dt>Participation</dt><dd>88.6%</dd></div>
+                </dl>
+                <p class="q-age-note">Lowest unemployment and highest attachment; the core of the labour market.</p>
+              </article>
+              <article class="q-age-tile">
+                <div class="q-age-head"><span class="q-age-label">55+</span><span class="q-age-tag">Older workers</span></div>
+                <div class="q-age-rates">
+                  <div><span class="q-age-metric">R4 official</span><strong class="q-num-r4">5.1%</strong></div>
+                  <div><span class="q-age-metric">R8 broadest</span><strong class="q-num-r8">7.0%</strong></div>
+                </div>
+                <dl class="q-age-facts">
+                  <div><dt>Employment rate</dt><dd>33.3%</dd></div>
+                  <div><dt>Participation</dt><dd>35.1%</dd></div>
+                </dl>
+                <p class="q-age-note">Low unemployment, low employment rate: mostly reflects retirees and the 65+ share. For ages 55–64, employment is 63.8% (SA; 64.0% unadjusted).</p>
+              </article>
+            </div>
+            <p class="q-footnote">
+              R1/R4/R8: trailing 12-month averages <span data-q="age-window">Dec 2025–Nov 2026</span> of
+              unadjusted monthly rates (table 14-10-0077-01). Employment and participation: three-month moving
+              average ending <span data-q="age-month">Nov 2026</span>
+              (<span data-q="age-emp-window">Sep–Nov 2026</span>), unadjusted, total population (table
+              14-10-0471-01). For comparison, ages 55–64 had an employment rate of
+              <span data-q="age-old-5564-sa">63.8%</span> seasonally adjusted
+              (<span data-q="age-old-5564-unadj">64.0%</span> unadjusted) in
+              <span data-q="gender-month">Nov 2026</span> (table 14-10-0287-01). The 55+ rate largely reflects
+              the retired 65+ share; it is not a measure of exclusion alone.
+            </p>
+          </div>
+          <div class="q-card q-gender-card">
+            <div class="q-card-head">
+              <span>Women+ vs Men+ · ages 25–54</span>
+              <span>Seasonally adjusted · <span data-q="gender-month">Nov 2026</span></span>
+            </div>
+            <div id="q-gender-panel" class="q-gender-panel">
+              <div class="q-table-scroll">
+                <table class="q-table q-gender-table">
+                  <thead>
+                    <tr><th>25–54, seasonally adjusted</th><th>Women+</th><th>Men+</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Unemployment rate</th><td>5.2%</td><td>5.4%</td></tr>
+                    <tr><th scope="row">Employment rate</th><td>80.5%</td><td>86.7%</td></tr>
+                    <tr><th scope="row">Participation rate</th><td>84.9%</td><td>91.7%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p class="q-footnote">
+              Table 14-10-0287-01, seasonally adjusted <span data-q="gender-month">Nov 2026</span>. The
+              0.2-point unemployment difference (5.2% vs 5.4%) is within sampling error; the larger gaps are in
+              participation and employment. These crude aggregates do not adjust for age, education, occupation,
+              hours or caregiving, and do not measure discrimination — they describe differences, not causes.
+            </p>
+          </div>
+        </div>
+
+        <!-- 5. Q&A -->
+        <div class="q-block q-qa-block" id="q-qa">
+          <div class="q-block-head">
+            <p class="q-kicker">Questions we checked</p>
+            <h3>Short answers, <em>with the caveats attached.</em></h3>
+          </div>
+          <div class="q-qa-grid">
+            <article class="q-qa">
+              <h4>Is there an R9?</h4>
+              <p>No. Statistics Canada’s Classification of Supplementary Unemployment Rates runs from R1 to R8;
+                there is no R9 labour-force measure. R4 is the official rate and R8 is the broadest.
+                <a href="#ladder">Back to the ladder</a>.</p>
+            </article>
+            <article class="q-qa">
+              <h4>Is the immigrant gap just discouraged searchers?</h4>
+              <p>The estimated gap barely changes. For landed immigrants aged 25–54 who arrived within 10 years,
+                the gap vs non-immigrants is about <strong>+<span data-q="r5-gap-r4">2.3</span> pts</strong> on R4
+                and about <strong>+<span data-q="r5-gap-r5">2.2</span> pts</strong> on R5; R5 adds less than
+                0.1 pt for this group. But the immigrant-group R5 cells rest on only 2 and 4 discouraged-searcher
+                respondents, so this PUMF cannot reliably measure discouragement differences across groups. The
+                robust finding is that the gap is already in official unemployment.</p>
+            </article>
+            <article class="q-qa">
+              <h4>Does the gap narrow with years since landing?</h4>
+              <p>In this cross-sectional snapshot, yes among 25–54 year-olds: unemployment is
+                <strong><span data-q="imm-unemp-le5">7.9%</span></strong> for landed ≤5 years,
+                <span data-q="imm-unemp-5-10">6.1%</span> at &gt;5–10 years,
+                <span data-q="imm-unemp-gt10">5.5%</span> at &gt;10 years and
+                <span data-q="imm-born-unemp-25">4.3%</span> for Canadian-born workers (three-month average ending
+                <span data-q="imm-month">Nov 2026</span>, unadjusted). The improvement is front-loaded, and
+                &gt;10 years remains above the Canadian-born rate. That is consistent with a settlement or
+                Canadian-experience effect, not proof of a first-job filter: these are different arrival cohorts
+                at one point in time, and age at arrival, credentials, language, networks, region/sector mix and
+                return migration differ. 15+ rates by years since landing are not used because of age
+                composition.</p>
+            </article>
+            <article class="q-qa">
+              <h4>Do immigrants, women or older workers show the “opposite”?</h4>
+              <p>It depends on the measure and the age mix. At 15+, landed immigrants have a higher employment
+                rate than Canadian-born workers (<span data-q="imm-emp-15">62.0%</span> vs
+                <span data-q="imm-born-emp-15">59.1%</span>), but that is age composition: standardising to the
+                same age mix gives about <span data-q="imm-std-landed-emp">59.1%</span> for both. At 25–54,
+                landed immigrants have lower employment (<span data-q="imm-emp-25">82.4%</span> vs
+                <span data-q="imm-born-emp-25">85.6%</span>) and higher unemployment
+                (<span data-q="imm-unemp-25">6.2%</span> vs <span data-q="imm-born-unemp-25">4.3%</span>).
+                Women+ 25–54 have slightly lower unemployment than men+ (<span data-q="gender-w-unemp">5.2%</span>
+                vs <span data-q="gender-m-unemp">5.4%</span>, a 0.2-point difference within sampling error) but
+                lower participation (<span data-q="gender-w-part">84.9%</span> vs
+                <span data-q="gender-m-part">91.7%</span>) and employment
+                (<span data-q="gender-w-emp">80.5%</span> vs <span data-q="gender-m-emp">86.7%</span>). Workers
+                55+ have lower unemployment than prime-age workers (<span data-q="age-old-r4">5.1%</span> vs
+                <span data-q="age-prime-r4">5.6%</span>), while their
+                <span data-q="age-old-emp">33.3%</span> employment rate mostly reflects retirees and the 65+
+                share: for ages 55–64, employment is <span data-q="age-old-5564-sa">63.8%</span> seasonally
+                adjusted (<span data-q="age-old-5564-unadj">64.0%</span> unadjusted). None of these is proof of
+                the “opposite”; they are different measures and age mixes.</p>
+            </article>
+            <article class="q-qa">
+              <h4>Is R5 a broad measure?</h4>
+              <p>No. R5 is R4 plus discouraged searchers — about
+                <strong><span data-q="why-disc">29,431</span></strong> people,
+                <span data-q="why-disc-share">0.13%</span> of the labour force and
+                <span data-q="why-disc-share-nilf">6.6%</span> of the
+                <span data-q="why-nilf">442,725</span> people outside the labour force who wanted work for any
+                reason. R5 is <span data-q="why-r5">6.1%</span> against R4’s
+                <span data-q="why-r4">6.0%</span> (weighted PUMF totals: R4
+                <span data-q="pumf-w-r4">5.974%</span>, R5 <span data-q="pumf-w-r5">6.097%</span>; increment
+                0.12 pp). R8 is <span data-q="why-r8">8.1%</span> in November 2026 and includes discouraged
+                searchers, the waiting group and a full-time-equivalent portion of involuntary part-time work; it
+                is a labour-underutilization measure, not a headcount.</p>
+            </article>
+            <article class="q-qa">
+              <h4>What about hidden employer constraints?</h4>
+              <p>Statistics Canada aggregate outcomes cannot test hiring decisions, so they cannot prove
+                discrimination, a “no Canadian experience” rule, or any other employer screen. The patterns are
+                consistent with those explanations, but testing them needs correspondence or résumé audits,
+                job-ad experiments or linked application-to-hire funnel data — each with its own limits.
+                <a href="#method">What this data can and cannot prove</a>.</p>
+            </article>
+          </div>
+          <p class="q-footnote q-data-link">
+            Sources, formulas, category notes and caveats for this section are in
+            <a href="./data/questions.json" download>questions.json</a> and the
+            <a href="#method">method notes</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- ───────────────────────── CLAIM TEST ───────────────────────── -->
     <section class="section claim-section" id="claim-test">
       <div class="wrap">
         <div class="claim-card">
           <div class="claim-head">
-            <p class="eyebrow eyebrow--light"><span>06</span> The pocket test</p>
+            <p class="eyebrow eyebrow--light"><span>07</span> The pocket test</p>
             <h2>If someone says “labour shortage,” <em>ask four questions.</em></h2>
           </div>
           <ol class="claim-steps">
@@ -650,7 +1104,7 @@
     <section class="section" id="method">
       <div class="wrap">
         <header class="section-head">
-          <p class="eyebrow"><span>07</span> The receipts</p>
+          <p class="eyebrow"><span>08</span> The receipts</p>
           <div class="section-head-grid">
             <h2>Sources, definitions, <em>and what this doesn’t prove.</em></h2>
             <div class="section-intro">
@@ -747,6 +1201,8 @@
                 <tr><td>Labour force characteristics, seasonally adjusted<span class="source-code-inline">14-10-0287-01</span></td><td>14-10-0287-01</td><td>Monthly</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701">Open table</a></td></tr>
                 <tr><td>Job vacancies by province, seasonally adjusted<span class="source-code-inline">14-10-0432-01</span></td><td>14-10-0432-01</td><td>Monthly</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410043201">Open table</a></td></tr>
                 <tr><td>Job vacancies by industry<span class="source-code-inline">14-10-0442-01</span></td><td>14-10-0442-01</td><td>Quarterly, unadjusted</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410044201">Open table</a></td></tr>
+                <tr><td>Immigrant labour force characteristics by years since landing<span class="source-code-inline">14-10-0471-01</span></td><td>14-10-0471-01</td><td>Monthly, 3-mo avg, unadjusted</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410047101">Open table</a></td></tr>
+                <tr><td>Labour Force Survey public-use microdata (PUMF)<span class="source-code-inline">Borealis · LFS PUMF</span></td><td>Borealis · LFS PUMF</td><td>Monthly, derived R5</td><td><a data-q-href="pumf-doi" href="https://doi.org/10.5683/SP4/FMPFXN">Open dataset</a></td></tr>
               </tbody>
             </table>
           </div>
@@ -785,11 +1241,12 @@
         <span class="brand-mark brand-mark--small" aria-hidden="true">2.8</span>
         <span>The Shortage Check</span>
       </div>
-      <p>Public data, plain language. Built from Statistics Canada tables 14-10-0077-01, 14-10-0287-01, 14-10-0432-01 and 14-10-0442-01.</p>
+      <p>Public data, plain language. Built from Statistics Canada tables 14-10-0077-01, 14-10-0287-01, 14-10-0432-01, 14-10-0442-01 and 14-10-0471-01, plus the LFS public-use microdata file.</p>
       <a href="#top">Back to top ↑</a>
     </div>
   </footer>
 
   <script src="./app.js" defer></script>
+  <script src="./questions.js" defer></script>
 </body>
 </html>
