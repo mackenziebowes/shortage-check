@@ -27,17 +27,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Rebuild dataset from Statistics Canada
+      - name: Rebuild datasets from Statistics Canada and Borealis
         run: python3 pipeline/fetch_data.py
+
+      - name: Verify generated data
+        run: python3 pipeline/verify.py
 
       - name: Commit refreshed data when it changed
         run: |
-          if git diff --quiet -- site/data/labour.json; then
+          if git diff --quiet -- site/data/labour.json site/data/questions.json; then
             echo "Data is unchanged."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add site/data/labour.json
+            git add site/data/labour.json site/data/questions.json
             git commit -m "Refresh Statistics Canada data"
             git push
           fi
