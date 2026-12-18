@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Shortage Check — Canada’s labour market, without the press release</title>
+  <meta name="description" content="For every open job in Canada, there are 2.8 unemployed people. Track R1–R8 unemployment rates, job vacancies, and the shortage test with live Statistics Canada data.">
+  <meta name="theme-color" content="#f3eee2">
+  <link rel="canonical" href="https://mackenziebowes.github.io/shortage-check/">
+  <meta property="og:title" content="The Shortage Check — The shortage is a story. The ratio is 2.8.">
+  <meta property="og:description" content="A live ledger of Canada’s labour market: R1–R8 explained, job vacancies tracked, and the shortage test applied.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mackenziebowes.github.io/shortage-check/">
+  <meta property="og:image" content="https://mackenziebowes.github.io/shortage-check/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mackenziebowes.github.io/shortage-check/assets/og.png">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="The Shortage Check — home">
+        <span class="brand-mark" aria-hidden="true">2.8</span>
+        <span class="brand-text">
+          <strong>The Shortage Check</strong>
+          <em>Canada’s labour ledger</em>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#ladder">R1–R8</a>
+        <a href="#ratio">Ratio test</a>
+        <a href="#provinces">Provinces</a>
+        <a href="#long-view">Long view</a>
+        <a href="#industries">Industries</a>
+      </nav>
+      <a class="header-status" href="#method" aria-label="Data status and method">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Updated <span data-bind="generated-short">18 Dec 2026</span></span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ───────────────────────── HERO ───────────────────────── -->
+    <section class="hero" id="top">
+      <div class="hero-rules" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">
+            <span class="kicker-mark" aria-hidden="true"></span>
+            Canada · Labour market ledger
+            <span class="kicker-sep">/</span>
+            <span data-bind="latest-line">Jobs Nov 2026 · Vacancies Sep 2026</span>
+          </p>
+          <h1>
+            The shortage is a story.
+            <em>The ratio is <span data-bind="hero-ratio">2.8</span>.</em>
+          </h1>
+          <p class="hero-lede">
+            For every open job in Canada, there are <strong><span data-bind="hero-ratio-exact">2.79</span> unemployed people</strong>.
+            Not in 2015. Not in 2020. In <span data-bind="ratio-month">September 2026</span> — the latest month with both numbers.
+          </p>
+          <p class="hero-sub">
+            That is not a worker shortage in the national aggregate. It is a matching problem — and the official
+            unemployment rate is only the first rung of what Statistics Canada actually measures.
+          </p>
+          <div class="hero-actions">
+            <a class="button button--primary" href="#ladder">
+              Read the ladder
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5"/></svg>
+            </a>
+            <a class="button button--ghost" href="#ratio">Take the ratio test</a>
+          </div>
+          <p class="hero-fineprint">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14.5 14h-13L8 1.5Z"/><path d="M8 6v4M8 12v.1"/></svg>
+            A national picture can hide a tight local market. We show you where pressure is real — and where it isn’t.
+          </p>
+        </div>
+
+        <aside class="hero-card" aria-label="Unemployed people per open job">
+          <div class="hero-card-head">
+            <span class="mono-label">Unemployed people per open job</span>
+            <span class="tag"><span data-bind="ratio-month-short">Sep 2026</span></span>
+          </div>
+          <div class="hero-big" aria-hidden="true">
+            <span data-bind="hero-ratio">2.8</span><span class="hero-big-x">×</span>
+          </div>
+          <div class="ratio-pictogram" role="img" aria-label="Two full person figures and most of a third, for every one open job">
+            <div class="pictogram-job">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="8" y="20" width="48" height="34" rx="4"/>
+                <path d="M23 20v-5a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v5M8 35h48M27 35v4h10v-4"/>
+              </svg>
+              <span>1 open job</span>
+            </div>
+            <div class="pictogram-arrow" aria-hidden="true">
+              <span>for every</span>
+              <svg viewBox="0 0 82 24"><path d="M2 12h74M66 4l10 8-10 8"/></svg>
+            </div>
+            <div class="pictogram-people">
+              <svg viewBox="0 0 116 62" aria-hidden="true">
+                <defs>
+                  <clipPath id="partial-person"><rect x="0" y="0" width="116" height="44"/></clipPath>
+                  <symbol id="person" viewBox="0 0 36 54">
+                    <circle cx="18" cy="11" r="8"/>
+                    <path d="M5 52V34c0-8 5.5-14 13-14s13 6 13 14v18Z"/>
+                  </symbol>
+                </defs>
+                <use href="#person" x="0" y="4" width="32" height="50" class="person-full"/>
+                <use href="#person" x="40" y="4" width="32" height="50" class="person-full"/>
+                <use href="#person" x="80" y="4" width="32" height="50" class="person-outline"/>
+                <g clip-path="url(#partial-person)">
+                  <use href="#person" x="80" y="4" width="32" height="50" class="person-partial"/>
+                </g>
+              </svg>
+              <span>2.8 unemployed people</span>
+            </div>
+          </div>
+          <div class="hero-card-foot">
+            <div>
+              <span class="foot-num" data-bind="hero-unemployed">1,474,900</span>
+              <span class="foot-label">unemployed people</span>
+            </div>
+            <div class="foot-vs" aria-hidden="true">÷</div>
+            <div>
+              <span class="foot-num" data-bind="hero-vacancies">528,115</span>
+              <span class="foot-label">open jobs</span>
+            </div>
+          </div>
+          <p class="hero-card-note">
+            A real aggregate shortage would put this below <strong>1.0×</strong>. It has never happened nationally
+            since the survey began in 2015.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── SCOREBOARD ───────────────────────── -->
+    <section class="scoreboard" aria-label="Key indicators at a glance">
+      <div class="wrap score-grid">
+        <article class="score-card">
+          <div class="score-top">
+            <span class="score-label">Official unemployment</span>
+            <span class="code-chip code-chip--official">R4</span>
+          </div>
+          <div class="score-value"><span data-bind="r4-sa">6.4</span><small>%</small></div>
+          <p class="score-note">Seasonally adjusted · <span data-bind="lfs-month">Nov 2026</span> · <span data-bind="r4-count">1.45M</span> people</p>
+          <div class="spark" id="spark-r4" aria-hidden="true"></div>
+        </article>
+
+        <article class="score-card">
+          <div class="score-top">
+            <span class="score-label">Broadest measure</span>
+            <span class="code-chip code-chip--broad">R8</span>
+          </div>
+          <div class="score-value"><span data-bind="r8-avg">8.9</span><small>%</small></div>
+          <p class="score-note">12-month average · latest month <span data-bind="r8-latest">8.1%</span> · adds the workers R4 leaves out</p>
+          <div class="spark" id="spark-r8" aria-hidden="true"></div>
+        </article>
+
+        <article class="score-card">
+          <div class="score-top">
+            <span class="score-label">Long-term unemployed</span>
+            <span class="code-chip code-chip--duration">R1</span>
+          </div>
+          <div class="score-value"><span data-bind="r1-avg">0.9</span><small>%</small></div>
+          <p class="score-note">12-month average · out of work a year or more · <span data-bind="r1-share">13%</span> of the unemployed</p>
+          <div class="spark" id="spark-r1" aria-hidden="true"></div>
+        </article>
+
+        <article class="score-card">
+          <div class="score-top">
+            <span class="score-label">Open jobs</span>
+            <span class="code-chip code-chip--jobs">JV</span>
+          </div>
+          <div class="score-value"><span data-bind="vacancies">528,115</span></div>
+          <p class="score-note"><span data-bind="vacancy-rate">2.9%</span> vacancy rate · <span data-bind="jv-month">Sep 2026</span> · seasonally adjusted</p>
+          <div class="spark" id="spark-jobs" aria-hidden="true"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── LADDER ───────────────────────── -->
+    <section class="section" id="ladder">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span>01</span> The ladder</p>
+          <div class="section-head-grid">
+            <h2>R1 to R8,<br><em>without the jargon.</em></h2>
+            <div class="section-intro">
+              <p class="lede">
+                “Unemployment” is not one number. Statistics Canada publishes eight supplementary rates, and
+                choosing which one to quote changes the story you tell.
+              </p>
+              <p>
+                R1 and R2 measure how <em>long</em> people have been jobless. R4 is the official headline.
+                R5, R6 and R7 each add one group to R4; R8 adds all three. Click any rung.
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <aside class="correction" aria-label="A note about R9">
+          <div class="correction-stamp" aria-hidden="true">Correction</div>
+          <div class="correction-body">
+            <h3>There is no R9.</h3>
+            <p>
+              You remembered R1 right. But Statistics Canada’s <em>Classification of Supplementary Unemployment
+              Rates</em> runs from <strong>R1 to R8</strong> — eight measures, no ninth. R1 is long-term
+              unemployment; <strong>R8</strong> is the broadest measure. If you’ve been saying R9, you almost
+              certainly mean R8. (R9 is a credit-report code, not a jobs number.)
+            </p>
+          </div>
+        </aside>
+
+        <div class="ladder-toolbar">
+          <div class="segmented" role="group" aria-label="Choose time basis for the rates">
+            <button type="button" class="segmented-btn is-active" data-rate-mode="avg12" aria-pressed="true">12-month average</button>
+            <button type="button" class="segmented-btn" data-rate-mode="latest" aria-pressed="false">Latest month</button>
+          </div>
+          <p class="toolbar-note" id="rate-basis-note">
+            Trailing 12-month average to <span data-bind="rates-month">Nov 2026</span>. R1–R8 are published without
+            seasonal adjustment, so averaging the last 12 months compares like with like.
+          </p>
+        </div>
+
+        <div class="ladder-grid">
+          <div class="rate-list" id="rate-list" role="group" aria-label="Supplementary unemployment rates R1 through R8"></div>
+          <aside class="rate-detail" id="rate-detail" aria-live="polite" aria-label="Selected rate details"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── RATIO TEST ───────────────────────── -->
+    <section class="section section--dark" id="ratio">
+      <div class="wrap">
+        <header class="section-head section-head--dark">
+          <p class="eyebrow eyebrow--light"><span>02</span> The ratio test</p>
+          <div class="section-head-grid">
+            <h2>What a real shortage<br><em>would look like.</em></h2>
+            <div class="section-intro">
+              <p class="lede">
+                An aggregate labour shortage means more open jobs than available workers. On this chart, that is
+                the space <strong>below the line at 1.0</strong>.
+              </p>
+              <p>
+                Canada has not been there once since the Job Vacancy and Wage Survey began in April 2015. The closest
+                was July 2022, at 1.02 unemployed people per open job. Today it is <span data-bind="ratio-exact-inline">2.79</span>.
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <figure class="chart-card chart-card--dark" id="ratio-figure">
+          <figcaption class="chart-caption">
+            <div>
+              <span class="chart-title">Unemployed people per open job, Canada</span>
+              <span class="chart-sub">Monthly · seasonally adjusted · April 2015 – <span data-bind="ratio-month">September 2026</span></span>
+            </div>
+            <span class="chart-hint">Hover, tap, or use <kbd>←</kbd> <kbd>→</kbd></span>
+          </figcaption>
+          <div class="chart-wrap" id="ratio-chart">
+            <div class="chart-tooltip" id="ratio-tooltip" hidden></div>
+          </div>
+          <div class="chart-legend chart-legend--dark">
+            <span><i class="legend-line legend-line--red"></i> Unemployed people per open job</span>
+            <span><i class="legend-line legend-line--dashed"></i> Aggregate shortage line (1.0)</span>
+            <span><i class="legend-swatch legend-swatch--hatch"></i> More workers than jobs</span>
+          </div>
+        </figure>
+
+        <div class="ratio-records">
+          <div class="record">
+            <span class="record-num">0</span>
+            <span class="record-label">months below 1.0 since April 2015</span>
+          </div>
+          <div class="record">
+            <span class="record-num">1.02</span>
+            <span class="record-label">lowest on record · July 2022</span>
+          </div>
+          <div class="record">
+            <span class="record-num"><span data-bind="ratio-exact">2.79</span></span>
+            <span class="record-label">latest · <span data-bind="ratio-month">September 2026</span></span>
+          </div>
+        </div>
+
+        <div class="ratio-foot">
+          <p>
+            Both series are matched by month and seasonally adjusted. The ratio lags the jobs report because
+            vacancy data arrive later. <button type="button" class="text-button" id="copy-receipt" data-copy-state="idle">Copy this finding</button>
+          </p>
+          <details class="data-details data-details--dark">
+            <summary>Show the yearly numbers</summary>
+            <div class="table-scroll" id="ratio-table"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── PROVINCES ───────────────────────── -->
+    <section class="section section--tint" id="provinces">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span>03</span> Coast to coast</p>
+          <div class="section-head-grid">
+            <h2>Every province fails<br><em>the test today.</em></h2>
+            <div class="section-intro">
+              <p class="lede">
+                In September 2026, every province had more unemployed people than open jobs. Pick a province to see
+                its own ratio, official rate, broadest rate, and vacancy rate.
+              </p>
+              <p>
+                Some provinces ran genuinely tight in 2022 — Quebec and British Columbia spent months below 1.0.
+                That was the exception. Today the lowest ratio in the country is Manitoba’s <span data-bind="min-province-ratio">1.81</span>.
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <div class="province-grid">
+          <div class="province-list-card">
+            <div class="list-head">
+              <span>Unemployed people per open job</span>
+              <span class="list-head-date"><span data-bind="ratio-month">Sep 2026</span></span>
+            </div>
+            <div class="province-list" id="province-list" role="group" aria-label="Provinces ranked by unemployed people per open job"></div>
+            <p class="list-foot">
+              <span class="mini-line-sample" aria-hidden="true"></span> Dashed mark = 1.0, where open jobs equal unemployed people.
+              Prince Edward Island’s monthly estimates are small and volatile.
+            </p>
+          </div>
+          <aside class="province-detail" id="province-detail" aria-live="polite" aria-label="Selected province details"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── LONG VIEW ───────────────────────── -->
+    <section class="section" id="long-view">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span>04</span> The long view</p>
+          <div class="section-head-grid">
+            <h2>The official rate is the floor,<br><em>not the ceiling.</em></h2>
+            <div class="section-intro">
+              <p class="lede">
+                For nearly three decades, the broadest measure (R8) has sat above the official rate (R4). The gap is
+                the work the headline leaves out: discouraged searchers, people waiting for work, and involuntary
+                part-timers.
+              </p>
+              <p>
+                Long-term unemployment (R1) tells a different story. It lags the cycle, and today it is running
+                well above its pre-pandemic level even as the official rate looks ordinary.
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <div class="long-grid">
+          <figure class="chart-card" id="history-figure">
+            <figcaption class="chart-caption">
+              <div>
+                <span class="chart-title">R8, R4, and R1, Canada</span>
+                <span class="chart-sub">12-month average of unadjusted monthly rates · 1998 – <span data-bind="rates-month">November 2026</span></span>
+              </div>
+              <span class="chart-hint">Hover, tap, or use <kbd>←</kbd> <kbd>→</kbd></span>
+            </figcaption>
+            <div class="chart-wrap" id="history-chart">
+              <div class="chart-tooltip" id="history-tooltip" hidden></div>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-line legend-line--red"></i> R8 · broadest</span>
+              <span><i class="legend-line legend-line--green"></i> R4 · official</span>
+              <span><i class="legend-line legend-line--gold"></i> R1 · long-term</span>
+              <span><i class="legend-swatch legend-swatch--gap"></i> Gap between R8 and R4</span>
+            </div>
+          </figure>
+
+          <aside class="fact-stack" aria-label="What the long view shows">
+            <div class="fact-card fact-card--red">
+              <span class="fact-num">+<span data-bind="r8-r4-gap">2.3</span> pts</span>
+              <span class="fact-label">R8 above R4 · 12-month average to <span data-bind="rates-month">Nov 2026</span></span>
+              <p>On the latest month it is +<span data-bind="r8-r4-gap-latest">2.1</span> points. It has not closed once in this window.</p>
+            </div>
+            <div class="fact-card">
+              <span class="fact-num"><span data-bind="r1-vs-2019">1.9</span>×</span>
+              <span class="fact-label">R1 versus its 2019 average</span>
+              <p>Long-term unemployment is <span data-bind="r1-vs-2019">1.9</span> times its 2019 average. The official rate is <span data-bind="r4-vs-2019">1.16</span>× and R8 is <span data-bind="r8-vs-2019">1.11</span>×.</p>
+            </div>
+            <div class="fact-card">
+              <span class="fact-num"><span data-bind="r1-share-pct">13</span>%</span>
+              <span class="fact-label">of unemployed workers have been looking for a year or more</span>
+              <p>R1 is <span data-bind="r1-avg-inline">0.9</span>% of the labour force; R4 is <span data-bind="r4-avg-inline">6.6</span>%. That ratio — not R1 alone — is the share of jobless people stuck long-term.</p>
+            </div>
+          </aside>
+        </div>
+
+        <details class="data-details">
+          <summary>Show the yearly numbers</summary>
+          <div class="table-scroll" id="history-table"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── INDUSTRIES ───────────────────────── -->
+    <section class="section section--tint" id="industries">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span>05</span> The honest caveat</p>
+          <div class="section-head-grid">
+            <h2>Some industries<br><em>are tighter than others.</em></h2>
+            <div class="section-intro">
+              <p class="lede">
+                A national ratio cannot see a hospital, a construction site, or a restaurant. Vacancy rates are
+                highest in accommodation and food services, other services, and health care.
+              </p>
+              <p>
+                That is real matching pressure in specific industries. It is a reason to fix pay, training, housing,
+                and credential recognition — not evidence of a nationwide shortage of workers.
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <div class="industry-grid">
+          <div class="industry-chart-card">
+            <div class="list-head">
+              <span>Job vacancy rate by industry</span>
+              <span class="list-head-date">Q3 2026 · Canada</span>
+            </div>
+            <div class="industry-list" id="sector-list"></div>
+            <p class="list-foot">
+              <span class="mini-line-sample mini-line-sample--dark" aria-hidden="true"></span> Dashed mark = all-industries rate (<span data-bind="sector-total-rate">2.9%</span>).
+              Vacancy rate = job vacancies ÷ (job vacancies + payroll employees). Quarterly, unadjusted.
+            </p>
+          </div>
+
+          <aside class="industry-aside" id="industry-aside">
+            <div class="callout-card callout-card--red">
+              <span class="callout-kicker">Highest vacancy rate</span>
+              <h3>Accommodation &amp; food services</h3>
+              <div class="callout-big">5.0<span>%</span></div>
+              <p>70,815 open jobs · offered wage <strong>$19.10/h</strong>, the lowest of the top three.</p>
+            </div>
+            <div class="callout-card">
+              <span class="callout-kicker">Most open jobs</span>
+              <h3>Health care &amp; social assistance</h3>
+              <div class="callout-big">91,250</div>
+              <p>3.5% vacancy rate · offered wage <strong>$31.35/h</strong>. A staffing problem worth taking seriously.</p>
+            </div>
+            <p class="aside-note">
+              High vacancies in a low-wage industry can be a pay problem wearing a shortage costume. High vacancies
+              in health care are a different, harder problem. Neither is a national labour shortage.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── CLAIM TEST ───────────────────────── -->
+    <section class="section claim-section" id="claim-test">
+      <div class="wrap">
+        <div class="claim-card">
+          <div class="claim-head">
+            <p class="eyebrow eyebrow--light"><span>06</span> The pocket test</p>
+            <h2>If someone says “labour shortage,”<br><em>ask four questions.</em></h2>
+          </div>
+          <ol class="claim-steps">
+            <li>
+              <span class="step-num">1</span>
+              <div>
+                <h3>Which rate?</h3>
+                <p>R4 is the official rate. R8 is the broadest: it adds discouraged searchers, waiting workers and involuntary part-timers. “Unemployment” by itself is a choice.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <div>
+                <h3>How many workers per open job?</h3>
+                <p>Below 1.0 is an aggregate shortage. Above 1.0 is a matching problem. Canada sits at <strong>2.8</strong>.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <div>
+                <h3>Where, and at what wage?</h3>
+                <p>A national ratio cannot see a town, a hospital, or a restaurant. Ask for the province, the occupation, and the offered pay before accepting the story.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">4</span>
+              <div>
+                <h3>Who is still left out?</h3>
+                <p>Even a tight market can shut out young people, newcomers, disabled workers, and Indigenous workers. A ratio is not a lived experience.</p>
+              </div>
+            </li>
+          </ol>
+          <div class="claim-bottom">
+            <p class="claim-quote">
+              You don’t have to call anyone a liar. Make the claim specific — then check it against the numbers.
+            </p>
+            <button type="button" class="button button--paper" id="copy-receipt-bottom" data-copy-state="idle">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></svg>
+              Copy the receipt
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── METHOD ───────────────────────── -->
+    <section class="section" id="method">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span>07</span> The receipts</p>
+          <div class="section-head-grid">
+            <h2>Sources, definitions,<br><em>and what this doesn’t prove.</em></h2>
+            <div class="section-intro">
+              <p class="lede">
+                Every number on this page comes from Statistics Canada open tables. Nothing is hand-typed except
+                the explanations. The site rebuilds its dataset from the source files.
+              </p>
+              <p>
+                The argument is narrow on purpose: in the national aggregate, Canada has far more unemployed people
+                than open jobs. That does not mean every local labour market is loose.
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <div class="method-grid">
+          <div class="limits-card">
+            <h3>What this proves — and what it doesn’t</h3>
+            <ul class="limits-list">
+              <li>
+                <strong>A national ratio is not a local labour market.</strong>
+                Manitoba is at <span data-bind="mb-ratio">1.81</span>; Newfoundland and Labrador is at <span data-bind="nl-ratio">4.24</span>. A single national number hides both.
+              </li>
+              <li>
+                <strong>An open job is not a match.</strong>
+                A vacancy in Fort McMurray is not automatically fillable by an unemployed worker in Halifax, or by someone without the licence, language, or training the job requires.
+              </li>
+              <li>
+                <strong>R8 is wider, not “the real rate.”</strong>
+                It includes a full-time-equivalent portion of involuntary part-time work, so it is not a headcount of people. It is a better measure of unused labour, not the only valid one.
+              </li>
+              <li>
+                <strong>Surveys have margins of error.</strong>
+                Small provinces and small industries can move sharply from month to month. Use the 12-month averages for trend, not the latest month for a gotcha.
+              </li>
+            </ul>
+            <p class="limits-close">
+              <strong>What would change the conclusion?</strong> A national ratio below 1.0 would pass the test. So
+              would a specific occupation or region showing more open jobs than available workers. We would say so.
+            </p>
+          </div>
+
+          <div class="method-card">
+            <h3>How the numbers are built</h3>
+            <dl class="method-list">
+              <div>
+                <dt>Ratio</dt>
+                <dd>Seasonally adjusted unemployment (persons) ÷ seasonally adjusted job vacancies, same month. Latest matched month: <span data-bind="ratio-month">September 2026</span>.</dd>
+              </div>
+              <div>
+                <dt>Rates R1–R8</dt>
+                <dd>Total gender, 15 years and over, from table 14-10-0077-01. Published monthly without seasonal adjustment. The default 12-month average is the mean of the latest 12 monthly values.</dd>
+              </div>
+              <div>
+                <dt>Official rate</dt>
+                <dd>R4 shown in the scoreboard is the seasonally adjusted unemployment rate from table 14-10-0287-01, latest month. The R4 inside the ladder is the unadjusted R-series value, so it can differ by a few tenths.</dd>
+              </div>
+              <div>
+                <dt>Vacancy rate</dt>
+                <dd>Job vacancies ÷ (job vacancies + payroll employees), from table 14-10-0432-01. Monthly, seasonally adjusted.</dd>
+              </div>
+              <div>
+                <dt>R1 share</dt>
+                <dd>R1 ÷ R4 (both 12-month averages). Because both are shares of the labour force, the ratio is the long-term share of unemployed workers.</dd>
+              </div>
+              <div>
+                <dt>Refresh</dt>
+                <dd><code>pipeline/fetch_data.py</code> downloads the four source tables, rebuilds <code>site/data/labour.json</code>, and never edits the narrative by hand. A weekly scheduled job keeps it current.</dd>
+              </div>
+            </dl>
+
+            <div class="data-health" aria-label="Data status">
+              <div><span>Jobs report</span><strong data-bind="lfs-month">Nov 2026</strong></div>
+              <div><span>Vacancies</span><strong data-bind="jv-month">Sep 2026</strong></div>
+              <div><span>Industry vacancies</span><strong data-bind="sector-quarter">Q3 2026</strong></div>
+              <div><span>Built</span><strong data-bind="generated-date">18 Dec 2026</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sources">
+          <div class="sources-head">
+            <h3>Source tables</h3>
+            <a class="button button--small" href="./data/labour.json" download>Download the dataset (JSON)</a>
+          </div>
+          <div class="table-scroll">
+            <table class="source-table">
+              <thead>
+                <tr><th>What</th><th>Statistics Canada table</th><th>Frequency</th><th>Link</th></tr>
+              </thead>
+              <tbody id="sources-body">
+                <tr><td>Supplementary unemployment rates (R1–R8)</td><td>14-10-0077-01</td><td>Monthly, unadjusted</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410007701">Open table</a></td></tr>
+                <tr><td>Labour force characteristics, seasonally adjusted</td><td>14-10-0287-01</td><td>Monthly</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701">Open table</a></td></tr>
+                <tr><td>Job vacancies by province, seasonally adjusted</td><td>14-10-0432-01</td><td>Monthly</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410043201">Open table</a></td></tr>
+                <tr><td>Job vacancies by industry</td><td>14-10-0442-01</td><td>Quarterly, unadjusted</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410044201">Open table</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="sources-note">
+            Definitions of R1–R8 follow Statistics Canada’s <a href="https://www23.statcan.gc.ca/imdb/p3VD.pl?Function=getVD&amp;TVD=1255447&amp;CVD=1255447&amp;CLV=0&amp;MLV=1&amp;D=1">Classification of supplementary unemployment rate</a>.
+            Statistics Canada data are used under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.
+            This is an independent project, not affiliated with the Government of Canada. No trackers, no cookies, no ads.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="data-error" id="data-error" role="alert" hidden>
+      <strong>The live ledger could not load.</strong>
+      <span>The numbers shown are the last baked-in snapshot. Run the update script, or serve the site from a local web server so <code>data/labour.json</code> can load.</span>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <span class="brand-mark brand-mark--small" aria-hidden="true">2.8</span>
+        <span>The Shortage Check</span>
+      </div>
+      <p>Public data, plain language. Built from Statistics Canada tables 14-10-0077-01, 14-10-0287-01, 14-10-0432-01 and 14-10-0442-01.</p>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <noscript>
+    <div class="noscript">This page uses JavaScript to draw the charts and update the numbers from Statistics Canada. The static numbers in the text reflect the latest build.</div>
+  </noscript>
+  <script src="./app.js" defer></script>
+</body>
+</html>

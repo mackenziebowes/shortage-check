@@ -1,0 +1,59 @@
+name: Refresh data and deploy
+
+on:
+  schedule:
+    # Fridays at 13:17 UTC — after the usual 08:30 ET Labour Force Survey release.
+    - cron: "17 13 * * 5"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild dataset from Statistics Canada
+        run: python3 pipeline/fetch_data.py
+
+      - name: Commit refreshed data when it changed
+        run: |
+          if git diff --quiet -- site/data/labour.json; then
+            echo "Data is unchanged."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add site/data/labour.json
+            git commit -m "Refresh Statistics Canada data"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
