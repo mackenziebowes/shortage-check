@@ -37,25 +37,25 @@ It must be served over HTTP (not opened as a `file://` URL) so `data/labour.json
 ## Refresh the data
 
 ```bash
-./scripts/update-data.sh              # downloads fresh StatCan tables + latest LFS PUMF, rebuilds both JSON files
-./scripts/update-data.sh --use-cache  # reuses .cache/statcan zips and .cache/borealis files
-python3 pipeline/verify.py            # recomputes and validates against cached source files
+bun scripts/data/fetch.ts              # or: bun run data:refresh
+bun scripts/data/fetch.ts --use-cache  # reuses .cache/data/statcan zips and .cache/data/borealis files
+bun scripts/data/verify.ts             # or: bun run data:verify
 ```
 
-The pipeline uses only the Python standard library and writes compact, validated JSON files:
+The Bun/TypeScript pipeline writes compact, validated JSON files:
 
-- `site/data/labour.json` — original R1–R8, Labour Force Survey, job vacancy and industry series.
-- `site/data/questions.json` — immigrant-by-years-since-landing table, derived PUMF R5 by immigrant status, NILF/discouraged/involuntary part-time counts, age and gender context.
+- `public/data/labour.json` — original R1–R8, Labour Force Survey, job vacancy and industry series.
+- `public/data/questions.json` — immigrant-by-years-since-landing table, derived PUMF R5 by immigrant status, NILF/discouraged/involuntary part-time counts, age and gender context.
 
-It fails loudly if a source table changes shape or stops publishing. **PUMF/Borealis outage policy:** discovering and downloading the monthly LFS PUMF from Borealis is best-effort. If Borealis or the PUMF download/parse fails, `fetch_data.py` logs a warning and carries forward the last good PUMF-derived fields (`pumf_r5`, `why_r5_moves`) from the existing `questions.json`, while still refreshing the StatCan-derived fields. If no previous PUMF data exists, those fields are omitted and the site keeps its built-in snapshot. StatCan CSV tables are always fetched fresh (or reused with `--use-cache`).
+It fails loudly if a source table changes shape or stops publishing. **PUMF/Borealis outage policy:** discovering and downloading the monthly LFS PUMF from Borealis is best-effort. If Borealis or the PUMF download/parse fails, `scripts/data/fetch.ts` logs a warning and carries forward the last good PUMF-derived fields (`pumf_r5`, `why_r5_moves`) from the existing `questions.json`, while still refreshing the StatCan-derived fields. If no previous PUMF data exists, those fields are omitted and the site keeps its built-in snapshot. StatCan CSV tables are always fetched fresh (or reused with `--use-cache`).
 
 ### Automated tracking
 
 `.github/workflows/update.yml` runs every **Friday at 13:17 UTC** (after the usual 08:30 ET Labour Force Survey release), and can also be triggered manually:
 
 1. downloads the StatCan tables and discovers/downloads the latest English LFS PUMF on Borealis;
-2. rebuilds `site/data/labour.json` and `site/data/questions.json` and validates them;
-3. runs `pipeline/verify.py` to recheck totals and source values against the downloaded files;
+2. rebuilds `public/data/labour.json` and `public/data/questions.json` and validates them;
+3. runs `scripts/data/verify.ts` (`bun run data:verify`) to recheck totals and source values against the downloaded files;
 4. commits the refreshed JSON only if source data changed (the `meta.generated_at` timestamp is preserved when nothing else moved, so unchanged weeks create no commit);
 5. deploys `site/` to GitHub Pages.
 
@@ -103,22 +103,25 @@ The page does not allege motive or call anyone a liar. The test is simple enough
 ## Files
 
 ```text
-pipeline/fetch_data.py        StatCan + Borealis download/parse/validate → site/data/labour.json + questions.json
-pipeline/verify.py            recompute checks vs cached source files and internal JSON consistency
+scripts/data/fetch.ts         StatCan + Borealis download/parse/validate → public/data/labour.json + questions.json
+scripts/data/verify.ts        recompute checks vs cached source files and internal JSON consistency
+scripts/data/io.ts            download, zip/TSV streaming and cache IO
+src/lib/data/                 pure parsing, calculations, schemas, validation and Vitest tests
+public/data/labour.json       generated dataset (also downloadable from the page)
+public/data/questions.json    generated questions dataset
+pipeline/                     legacy Python pipeline retained for reference until removal
 site/index.html               narrative and markup
 site/styles.css               visual system and responsive layout (original sections)
 site/questions.css            styles for the "Who is left out?" section only
 site/app.js                   bindings, SVG charts, interactions, copy-receipt
 site/questions.js             bindings, bars/tables/toggle for the questions section
-site/data/labour.json         generated dataset (also downloadable from the page)
-site/data/questions.json      generated questions dataset
 site/assets/fonts/            self-hosted Fraunces, Instrument Sans, IBM Plex Mono
 scripts/update-data.sh        convenience wrapper for the pipeline
 scripts/serve.sh              local preview server
 .github/workflows/update.yml  weekly refresh + verify + GitHub Pages deploy
 ```
 
-## Data shape (`site/data/labour.json`)
+## Data shape (`public/data/labour.json`)
 
 Unchanged from the original site:
 
@@ -130,7 +133,7 @@ Unchanged from the original site:
 - `ratio[geo]`: `[[YYYY-MM, ratio, unemployed_persons, vacancies, unemployment_rate, vacancy_rate], …]`.
 - `sectors`: latest quarter, all-industries total, and top-level industry rows with vacancy rate, vacancies, and offered hourly wage.
 
-## Data shape (`site/data/questions.json`)
+## Data shape (`public/data/questions.json`)
 
 - `meta`: `generated_at`, `latest` reference months (`rates`, `immigrants`, `lfs`, `pumf`), `sources`, and methodology/caveat `notes`.
 - `immigrant_landing`: `month`, `window_start`, `window_end`, `basis`, `groups` (four landing/born groups, 25–54 rates only), `aggregates` (`landed_all`, `born_canada` with 25–54 and 15+ unemployment/employment/participation), `population_age` (total-population age rates), `age_shares_15_plus`, `standardized_15_plus` (direct standardisation to born-in-Canada age mix), `outside_comparison_groups`.
