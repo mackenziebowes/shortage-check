@@ -2,9 +2,9 @@
 
 > A static data-journalism page on Canada's labour market: supplementary unemployment rates R1–R8, the ratio of unemployed people to open jobs, provincial comparisons, long-run rates, industry vacancy rates, and who is being left out.
 
-Canonical: https://shortage-check.timelessphoto.workers.dev/
-Data: https://shortage-check.timelessphoto.workers.dev/data/labour.json
-Questions data: https://shortage-check.timelessphoto.workers.dev/data/questions.json
+Canonical: https://shortage-check.mackenziebowes.com/
+Data: https://shortage-check.mackenziebowes.com/data/labour.json
+Questions data: https://shortage-check.mackenziebowes.com/data/questions.json
 
 ## Definitions and basis
 

@@ -4,7 +4,7 @@
 
 A static data-journalism site that tests national “labour shortage” claims against Statistics Canada’s public numbers. The headline: in September 2026 there were **2.79 unemployed people for every open job** in Canada — and the ratio has not been below 1.0 once since the Job Vacancy and Wage Survey began in April 2015.
 
-Live site: <https://shortage-check.timelessphoto.workers.dev/>
+Live site: <https://shortage-check.mackenziebowes.com/>
 
 ## What is on the page
 
@@ -66,7 +66,7 @@ It fails loudly if a source table changes shape or stops publishing. **PUMF/Bore
 
 The browser never scrapes StatCan or Borealis directly: Astro reads the committed JSON at build time and renders the page and charts into HTML. Local/manual deploy: `bun run build && bun run deploy` (uses the local Wrangler OAuth session).
 
-Preview URL: <https://shortage-check.timelessphoto.workers.dev/>. The set `SITE_URL` env var overrides Astro's canonical/OG base URL (defaults to that Workers URL).
+Preview URL: <https://shortage-check.mackenziebowes.com/>. The set `SITE_URL` env var overrides Astro's canonical/OG base URL (defaults to that custom-domain URL).
 
 ## Sources
 

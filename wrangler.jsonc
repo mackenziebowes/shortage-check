@@ -5,6 +5,12 @@
   "assets": {
     "directory": "./dist"
   },
+  "routes": [
+    {
+      "pattern": "shortage-check.mackenziebowes.com",
+      "custom_domain": true
+    }
+  ],
   "observability": {
     "enabled": true
   }
