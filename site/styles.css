@@ -1664,6 +1664,9 @@ svg { max-width: 100%; }
 }
 
 @media (max-width: 520px) {
+  .header-inner { gap: 10px; }
+  .brand { gap: 9px; }
+  .header-status { padding: 6px 7px; font-size: 9px; }
   .kicker-sep { display: none; }
   .score-grid { grid-template-columns: 1fr; }
   .score-card, .score-card:first-child, .score-card:nth-child(even), .score-card:last-child { padding: 18px 0 16px; border-left: 0; }
@@ -1676,7 +1679,7 @@ svg { max-width: 100%; }
   .source-table th:nth-child(2), .source-table td:nth-child(2) { display: none; }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 385px) {
   .header-status span:last-child { display: none; }
   .header-status { border: 0; padding: 4px; }
 }
