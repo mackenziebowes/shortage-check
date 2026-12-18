@@ -1,0 +1,94 @@
+---
+import { Sparkline } from "@/components/charts/Sparkline";
+import type { ScoreSparks, SiteSummary } from "@/lib/site";
+
+interface Props {
+  summary: SiteSummary;
+  sparks: ScoreSparks;
+}
+
+const { summary, sparks } = Astro.props;
+const { lfs, rates, jv } = summary;
+const values = (series: ReadonlyArray<readonly [string, number]>) =>
+  series.map(([, value]) => value);
+const sparkProps = {
+  width: 240,
+  height: 34,
+  padX: 2,
+  padTop: 4,
+  padBottom: 4,
+  strokeWidth: 2,
+  dotRadius: 2.4,
+  dotStroke: "#e9e2d3",
+  fillOpacity: 0.1,
+};
+---
+
+<section class="scoreboard" aria-label="Key indicators at a glance">
+  <div class="wrap score-grid">
+    <article class="score-card">
+      <div class="score-top">
+        <span class="score-label">Official unemployment</span>
+        <span class="code-chip code-chip--official">R4</span>
+      </div>
+      <div class="score-value">
+        <span>{lfs.r4Sa.toFixed(1)}</span><small>%</small>
+      </div>
+      <p class="score-note">
+        Seasonally adjusted · {lfs.monthShort} · {lfs.countLabel} people
+        <span class="score-sub">Unadjusted 12-mo avg in ladder: {rates.r4Avg.toFixed(1)}%</span>
+      </p>
+      <div class="spark" id="spark-r4" aria-hidden="true">
+        <Sparkline values={values(sparks.r4)} color="#16705a" minRange={0.3} {...sparkProps} />
+      </div>
+    </article>
+
+    <article class="score-card">
+      <div class="score-top">
+        <span class="score-label">Broadest measure</span>
+        <span class="code-chip code-chip--broad">R8</span>
+      </div>
+      <div class="score-value">
+        <span>{rates.r8Avg.toFixed(1)}</span><small>%</small>
+      </div>
+      <p class="score-note">
+        Unadjusted 12-month average · latest month {rates.r8Latest.toFixed(1)}% · adds the workers R4 leaves out
+      </p>
+      <div class="spark" id="spark-r8" aria-hidden="true">
+        <Sparkline values={values(sparks.r8)} color="#df4f2b" minRange={0.3} {...sparkProps} />
+      </div>
+    </article>
+
+    <article class="score-card">
+      <div class="score-top">
+        <span class="score-label">Long-term unemployed</span>
+        <span class="code-chip code-chip--duration">R1</span>
+      </div>
+      <div class="score-value">
+        <span>{rates.r1Avg.toFixed(1)}</span><small>%</small>
+      </div>
+      <p class="score-note">
+        Unadjusted 12-month average · out of work a year or more · {rates.r1SharePct}% of the unemployed
+      </p>
+      <div class="spark" id="spark-r1" aria-hidden="true">
+        <Sparkline values={values(sparks.r1)} color="#b97f17" minRange={0.15} {...sparkProps} />
+      </div>
+    </article>
+
+    <article class="score-card">
+      <div class="score-top">
+        <span class="score-label">Open jobs</span>
+        <span class="code-chip code-chip--jobs">JV</span>
+      </div>
+      <div class="score-value">
+        <span>{jv.vacanciesLabel}</span>
+      </div>
+      <p class="score-note">
+        {jv.rate.toFixed(1)}% vacancy rate · {jv.monthShort} · seasonally adjusted
+      </p>
+      <div class="spark" id="spark-jobs" aria-hidden="true">
+        <Sparkline values={values(sparks.jobs)} color="#14201a" minRange={10000} {...sparkProps} />
+      </div>
+    </article>
+  </div>
+</section>

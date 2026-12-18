@@ -1,0 +1,71 @@
+---
+import { CopyReceiptButton } from "@/components/ui/CopyReceiptButton";
+import { buildReceiptText } from "@/lib/receipt";
+import type { SiteSummary } from "@/lib/site";
+
+interface Props {
+  summary: SiteSummary;
+}
+
+const { summary } = Astro.props;
+const receipt = buildReceiptText(summary);
+---
+
+<section class="section claim-section" id="claim-test">
+  <div class="wrap">
+    <div class="claim-card">
+      <div class="claim-head">
+        <p class="eyebrow eyebrow--light"><span>07</span> The pocket test</p>
+        <h2>If someone says “labour shortage,” <em>ask four questions.</em></h2>
+      </div>
+      <ol class="claim-steps">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <h3>Which rate?</h3>
+            <p>
+              R4 is the official rate. R8 is the broadest: it adds discouraged searchers, waiting workers and
+              involuntary part-timers. “Unemployment” by itself is a choice.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <h3>How many workers per open job?</h3>
+            <p>
+              Below 1.0 is an aggregate shortage. Above 1.0 is a matching problem. Canada sits at{" "}
+              <strong>{summary.ratio.rounded}</strong>.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <h3>Where, and at what wage?</h3>
+            <p>
+              A national ratio cannot see a town, a hospital, or a restaurant. Ask for the province, the occupation,
+              and the offered pay before accepting the story.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <div>
+            <h3>Who is still left out?</h3>
+            <p>
+              Even a tight market can shut out young people, newcomers, disabled workers, and Indigenous workers. A
+              ratio is not a lived experience.
+            </p>
+          </div>
+        </li>
+      </ol>
+      <div class="claim-bottom">
+        <p class="claim-quote">
+          You don’t have to call anyone a liar. Make the claim specific — then check it against the numbers.
+        </p>
+        <CopyReceiptButton client:idle receipt={receipt} variant="paper" />
+      </div>
+    </div>
+  </div>
+</section>

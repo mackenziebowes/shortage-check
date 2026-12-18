@@ -1,0 +1,64 @@
+---
+import SiteFooter from "@/components/layout/SiteFooter/SiteFooter.astro";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import ClaimTest from "@/components/sections/ClaimTest/ClaimTest.astro";
+import Hero from "@/components/sections/Hero/Hero.astro";
+import IndustriesSection from "@/components/sections/Industries/IndustriesSection.astro";
+import LadderSection from "@/components/sections/Ladder/LadderSection.astro";
+import LongView from "@/components/sections/LongView/LongView.astro";
+import Method from "@/components/sections/Method/Method.astro";
+import ProvincesSection from "@/components/sections/Provinces/ProvincesSection.astro";
+import { QuestionsSection } from "@/components/sections/Questions";
+import RatioSection from "@/components/sections/Ratio/RatioSection.astro";
+import Scoreboard from "@/components/sections/Scoreboard/Scoreboard.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { formatDateLabel } from "@/lib/format";
+import { loadLabourData, loadQuestionsData } from "@/lib/load-data";
+import {
+  buildHistoryModel,
+  buildIndustryModel,
+  buildProvinceModels,
+  buildScoreSparks,
+  buildSiteSummary,
+} from "@/lib/site";
+import type { RateCode, Series } from "@/lib/types";
+
+const labour = loadLabourData();
+const questions = loadQuestionsData();
+const summary = buildSiteSummary(labour);
+const sparks = buildScoreSparks(labour);
+const history = buildHistoryModel(labour);
+const provinces = buildProvinceModels(labour, summary);
+const industry = buildIndustryModel(labour);
+
+const canadaRates = labour.rates.Canada as Record<RateCode, Series>;
+const ratioSeries = labour.ratio.Canada ?? [];
+const generatedLabel = formatDateLabel(labour.meta.generated_at);
+const generatedDay = generatedLabel.replace(/ \d{4}$/, "");
+const pumfDoiUrl =
+  questions.pumf_r5?.source.doi_url ?? "https://doi.org/10.5683/SP4/FMPFXN";
+---
+
+<BaseLayout>
+  <SiteHeader client:idle generatedLabel={generatedLabel} generatedDay={generatedDay} />
+  <noscript>
+    <div class="noscript">
+      JavaScript is off. All headline numbers, analysis and tables are visible, but the interactive ladder, charts
+      and pickers are unavailable. The full datasets are available as <a href="/data/labour.json">labour.json</a> and{" "}
+      <a href="/data/questions.json">questions.json</a>.
+    </div>
+  </noscript>
+  <main id="main">
+    <Hero summary={summary} />
+    <Scoreboard summary={summary} sparks={sparks} />
+    <LadderSection summary={summary} rates={canadaRates} />
+    <RatioSection summary={summary} series={ratioSeries} />
+    <ProvincesSection summary={summary} provinces={provinces} />
+    <LongView summary={summary} points={history.points} rows={history.rows} />
+    <IndustriesSection summary={summary} model={industry} />
+    <QuestionsSection client:idle data={questions} />
+    <ClaimTest summary={summary} />
+    <Method summary={summary} pumfDoiUrl={pumfDoiUrl} />
+  </main>
+  <SiteFooter />
+</BaseLayout>

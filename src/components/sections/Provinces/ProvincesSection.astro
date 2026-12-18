@@ -1,0 +1,35 @@
+---
+import { ProvinceExplorer } from "@/components/sections/Provinces";
+import type { ProvinceModel, SiteSummary } from "@/lib/site";
+
+interface Props {
+  summary: SiteSummary;
+  provinces: ProvinceModel[];
+}
+
+const { summary, provinces } = Astro.props;
+const lowest = summary.provinces.lowest;
+---
+
+<section class="section section--tint" id="provinces">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span>03</span> Coast to coast</p>
+      <div class="section-head-grid">
+        <h2>Every province fails <em>the test today.</em></h2>
+        <div class="section-intro">
+          <p class="lede">
+            In {summary.ratio.monthLong}, every province had more unemployed people than open jobs. Pick a province
+            to see its own ratio, official rate, broadest rate, and vacancy rate.
+          </p>
+          <p>
+            Some provinces ran genuinely tight in 2022 — Quebec and British Columbia spent months below 1.0. That was
+            the exception. Today the lowest ratio in the country is {lowest.geo}’s {lowest.ratio.toFixed(2)}.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <ProvinceExplorer client:idle provinces={provinces} initialGeo="Canada" />
+  </div>
+</section>

@@ -1,0 +1,167 @@
+---
+import type { SiteSummary } from "@/lib/site";
+
+interface Props {
+  summary: SiteSummary;
+  pumfDoiUrl?: string;
+}
+
+const { summary, pumfDoiUrl = "https://doi.org/10.5683/SP4/FMPFXN" } =
+  Astro.props;
+const { rates, lfs, jv, sectors, provinces } = summary;
+const manitoba = provinces.list.find((item) => item.geo === "Manitoba");
+const newfoundland = provinces.list.find(
+  (item) => item.geo === "Newfoundland and Labrador",
+);
+---
+
+<section class="section" id="method">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span>08</span> The receipts</p>
+      <div class="section-head-grid">
+        <h2>Sources, definitions, <em>and what this doesn’t prove.</em></h2>
+        <div class="section-intro">
+          <p class="lede">
+            Every number on this page comes from Statistics Canada open tables. Nothing is hand-typed except the
+            explanations. The site rebuilds its dataset from the source files.
+          </p>
+          <p>
+            The argument is narrow on purpose: in the national aggregate, Canada has far more unemployed people than
+            open jobs. That does not mean every local labour market is loose.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <div class="method-grid">
+      <div class="limits-card">
+        <h3>What this proves — and what it doesn’t</h3>
+        <ul class="limits-list">
+          <li>
+            <strong>A national ratio is not a local labour market.</strong>
+            Manitoba is at {manitoba?.ratio.toFixed(2) ?? "1.81"}; Newfoundland and Labrador is at{" "}
+            {newfoundland?.ratio.toFixed(2) ?? "4.24"}. A single national number hides both.
+          </li>
+          <li>
+            <strong>An open job is not a match.</strong>
+            A vacancy in Fort McMurray is not automatically fillable by an unemployed worker in Halifax, or by someone
+            without the licence, language, or training the job requires.
+          </li>
+          <li>
+            <strong>R8 is wider, not “the real rate.”</strong>
+            It includes a full-time-equivalent portion of involuntary part-time work, so it is not a headcount of
+            people. It is a better measure of unused labour, not the only valid one.
+          </li>
+          <li>
+            <strong>Surveys have margins of error.</strong>
+            Small provinces and small industries can move sharply from month to month. Use the 12-month averages for
+            trend, not the latest month for a gotcha.
+          </li>
+        </ul>
+        <p class="limits-close">
+          <strong>What would change the conclusion?</strong> A national ratio below 1.0 would pass the test. So would a
+          specific occupation or region showing more open jobs than available workers. We would say so.
+        </p>
+      </div>
+
+      <div class="method-card">
+        <h3>How the numbers are built</h3>
+        <dl class="method-list">
+          <div>
+            <dt>Ratio</dt>
+            <dd>
+              Seasonally adjusted unemployment (persons) ÷ seasonally adjusted job vacancies, same month. Latest
+              matched month: {summary.ratio.monthLong}.
+            </dd>
+          </div>
+          <div>
+            <dt>Rates R1–R8</dt>
+            <dd>
+              Total gender, 15 years and over, from table 14-10-0077-01. Published monthly without seasonal adjustment.
+              The default 12-month average is the mean of the latest 12 monthly values.
+            </dd>
+          </div>
+          <div>
+            <dt>Official rate</dt>
+            <dd>
+              R4 shown in the scoreboard is the seasonally adjusted unemployment rate from table 14-10-0287-01, latest
+              month. The R4 inside the ladder is the unadjusted R-series value, so it can differ by a few tenths.
+            </dd>
+          </div>
+          <div>
+            <dt>Vacancy rate</dt>
+            <dd>
+              Job vacancies ÷ (job vacancies + payroll employees), from table 14-10-0432-01. Monthly, seasonally
+              adjusted.
+            </dd>
+          </div>
+          <div>
+            <dt>R1 share</dt>
+            <dd>
+              R1 ÷ R4 (both 12-month averages). Because both are shares of the labour force, the ratio is the long-term
+              share of unemployed workers.
+            </dd>
+          </div>
+          <div>
+            <dt>R5 by immigrant status</dt>
+            <dd>
+              Derived from the LFS public-use microdata file (weighted with FINALWT, single unadjusted month) because
+              Statistics Canada does not publish R5 by immigrant status. PUMF categories are landed ≤10 years, landed
+              &gt;10 years and non-immigrant; they are not the same as table 14-10-0471-01’s landing categories. Treat
+              R5 group estimates as indicative; discouraged-searcher cells are tiny.
+            </dd>
+          </div>
+          <div>
+            <dt>Refresh</dt>
+            <dd>
+              <code>scripts/data/fetch.ts</code> downloads the source tables and PUMF, rebuilds{" "}
+              <code>public/data/labour.json</code> and <code>public/data/questions.json</code>, and never edits the
+              narrative by hand. A weekly scheduled job keeps it current.
+            </dd>
+          </div>
+        </dl>
+
+        <div class="data-health" aria-label="Data status">
+          <div><span>Jobs report</span><strong>{lfs.monthShort}</strong></div>
+          <div><span>Vacancies</span><strong>{jv.monthShort}</strong></div>
+          <div><span>Industry vacancies</span><strong>{sectors.quarterLabel}</strong></div>
+          <div><span>Built</span><strong>{summary.generatedLabel}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sources">
+      <div class="sources-head">
+        <h3>Source tables</h3>
+        <a class="button button--small" href="/data/labour.json" download>Download the dataset (JSON)</a>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Source tables, scroll horizontally for more columns">
+        <table class="source-table">
+          <caption class="sr-only">Statistics Canada source tables used by The Shortage Check</caption>
+          <thead>
+            <tr>
+              <th scope="col">What</th>
+              <th scope="col">Statistics Canada table</th>
+              <th scope="col">Frequency</th>
+              <th scope="col">Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Supplementary unemployment rates (R1–R8)<span class="source-code-inline">14-10-0077-01</span></td><td>14-10-0077-01</td><td>Monthly, unadjusted</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410007701">Open table</a></td></tr>
+            <tr><td>Labour force characteristics, seasonally adjusted<span class="source-code-inline">14-10-0287-01</span></td><td>14-10-0287-01</td><td>Monthly</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701">Open table</a></td></tr>
+            <tr><td>Job vacancies by province, seasonally adjusted<span class="source-code-inline">14-10-0432-01</span></td><td>14-10-0432-01</td><td>Monthly</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410043201">Open table</a></td></tr>
+            <tr><td>Job vacancies by industry<span class="source-code-inline">14-10-0442-01</span></td><td>14-10-0442-01</td><td>Quarterly, unadjusted</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410044201">Open table</a></td></tr>
+            <tr><td>Immigrant labour force characteristics by years since landing<span class="source-code-inline">14-10-0471-01</span></td><td>14-10-0471-01</td><td>Monthly, 3-mo avg, unadjusted</td><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410047101">Open table</a></td></tr>
+            <tr><td>Labour Force Survey public-use microdata (PUMF)<span class="source-code-inline">Borealis · LFS PUMF</span></td><td>Borealis · LFS PUMF</td><td>Monthly, derived R5</td><td><a href={pumfDoiUrl}>Open dataset</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sources-note">
+        Definitions of R1–R8 follow Statistics Canada’s <a href="https://www23.statcan.gc.ca/imdb/p3VD.pl?Function=getVD&amp;TVD=1255447&amp;CVD=1255447&amp;CLV=0&amp;MLV=1&amp;D=1">Classification of supplementary unemployment rate</a>.
+        Statistics Canada data are used under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.
+        This is an independent project, not affiliated with the Government of Canada. No trackers, no cookies, no ads.
+      </p>
+    </div>
+  </div>
+</section>

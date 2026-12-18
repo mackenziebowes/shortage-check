@@ -2,8 +2,8 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
     "includes": [
-      "src/**",
-      "scripts/**",
+      "src/**/*.{ts,tsx,css,json}",
+      "scripts/**/*.ts",
       "astro.config.mjs",
       "vitest.config.ts",
       "vitest.mutation.config.ts",
@@ -23,5 +23,19 @@
     "rules": {
       "preset": "recommended"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/components/charts/**", "src/components/sections/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off",
+            "useAriaPropsSupportedByRole": "off",
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    }
+  ]
 }

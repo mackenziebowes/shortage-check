@@ -1,0 +1,60 @@
+---
+import { RatioChart } from "@/components/charts/RatioChart";
+import { CopyReceiptButton } from "@/components/ui/CopyReceiptButton";
+import { buildReceiptText } from "@/lib/receipt";
+import type { SiteSummary } from "@/lib/site";
+import type { RatioPoint } from "@/lib/types";
+
+interface Props {
+  summary: SiteSummary;
+  series: RatioPoint[];
+}
+
+const { summary, series } = Astro.props;
+const receipt = buildReceiptText(summary);
+---
+
+<section class="section section--dark" id="ratio">
+  <div class="wrap">
+    <header class="section-head section-head--dark">
+      <p class="eyebrow eyebrow--light"><span>02</span> The ratio test</p>
+      <div class="section-head-grid">
+        <h2>What a real shortage <em>would look like.</em></h2>
+        <div class="section-intro">
+          <p class="lede">
+            An aggregate labour shortage means more open jobs than available workers. On this chart, that is the
+            space <strong>below the line at 1.0</strong>.
+          </p>
+          <p>
+            Canada has not been there once since the Job Vacancy and Wage Survey began in April 2015. The closest was
+            July 2022, at 1.02 unemployed people per open job. Today it is {summary.ratio.exact}.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <RatioChart client:idle series={series} />
+
+    <div class="ratio-records">
+      <div class="record">
+        <span class="record-num">0</span>
+        <span class="record-label">months below 1.0 since April 2015</span>
+      </div>
+      <div class="record">
+        <span class="record-num">1.02</span>
+        <span class="record-label">lowest on record · July 2022</span>
+      </div>
+      <div class="record">
+        <span class="record-num">{summary.ratio.exact}</span>
+        <span class="record-label">latest · {summary.ratio.monthLong}</span>
+      </div>
+    </div>
+
+    <div class="ratio-foot">
+      <p>
+        Both series are matched by month and seasonally adjusted. The ratio lags the jobs report because vacancy
+        data arrive later. <CopyReceiptButton client:idle receipt={receipt} variant="text" />
+      </p>
+    </div>
+  </div>
+</section>

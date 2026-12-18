@@ -1,0 +1,34 @@
+---
+import { IndustryExplorer } from "@/components/sections/Industries";
+import type { IndustryModel, SiteSummary } from "@/lib/site";
+
+interface Props {
+  summary: SiteSummary;
+  model: IndustryModel;
+}
+
+const { summary, model } = Astro.props;
+---
+
+<section class="section section--tint" id="industries">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span>05</span> The honest caveat</p>
+      <div class="section-head-grid">
+        <h2>Some industries <em>are tighter than others.</em></h2>
+        <div class="section-intro">
+          <p class="lede">
+            A national ratio cannot see a hospital, a construction site, or a restaurant. Vacancy rates are highest in
+            accommodation and food services, other services, and health care.
+          </p>
+          <p>
+            That is real matching pressure in specific industries. It is a reason to fix pay, training, housing, and
+            credential recognition — not evidence of a nationwide shortage of workers.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <IndustryExplorer client:idle model={model} quarter={summary.sectors.quarterLabel} />
+  </div>
+</section>

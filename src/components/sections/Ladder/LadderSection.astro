@@ -1,0 +1,49 @@
+---
+import { LadderExplorer } from "@/components/sections/Ladder";
+import type { SiteSummary } from "@/lib/site";
+import type { RateCode, Series } from "@/lib/types";
+
+interface Props {
+  summary: SiteSummary;
+  rates: Record<RateCode, Series>;
+}
+
+const { summary, rates } = Astro.props;
+---
+
+<section class="section" id="ladder">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span>01</span> The ladder</p>
+      <div class="section-head-grid">
+        <h2>R1 to R8, <em>without the jargon.</em></h2>
+        <div class="section-intro">
+          <p class="lede">
+            “Unemployment” is not one number. Statistics Canada publishes eight supplementary rates, and choosing
+            which one to quote changes the story you tell.
+          </p>
+          <p>
+            R1 and R2 measure how <em>long</em> people have been jobless. R4 is the official headline. R5, R6 and R7
+            each add one group to R4; R8 adds all three. Click any rung.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <LadderExplorer
+      client:idle
+      rates={rates}
+      ratesMonthShort={summary.rates.monthShort}
+      scoreboardR4={summary.lfs.r4Sa}
+      lfsMonthShort={summary.lfs.monthShort}
+    />
+
+    <p class="r9-note" id="no-r9">
+      <strong>There is no R9.</strong>
+      <span>
+        Statistics Canada’s <em>Classification of Supplementary Unemployment Rates</em> runs from R1 to R8 — eight
+        measures, no ninth. R8 is the broadest measure. (R9 is a credit-report code, not a jobs number.)
+      </span>
+    </p>
+  </div>
+</section>

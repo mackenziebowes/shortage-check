@@ -1,0 +1,104 @@
+---
+import type { SiteSummary } from "@/lib/site";
+
+interface Props {
+  summary: SiteSummary;
+}
+
+const { summary } = Astro.props;
+const { ratio, lfs, rates, jv } = summary;
+---
+
+<section class="hero" id="top">
+  <div class="hero-rules" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="kicker">
+        <span class="kicker-mark" aria-hidden="true"></span>
+        Canada · Labour market ledger
+        <span class="kicker-sep">/</span>
+        <span>{summary.latestLine}</span>
+      </p>
+      <h1>
+        The shortage is a story.
+        <em>The ratio is {ratio.rounded}.</em>
+      </h1>
+      <p class="hero-lede">
+        For every open job in Canada, there are <strong>{ratio.exact} unemployed people</strong>.
+        Not in 2015. Not in 2020. In {ratio.monthLong} — the latest month with both numbers.
+      </p>
+      <p class="hero-sub">
+        That is not a worker shortage in the national aggregate. It is a matching problem — and the official
+        unemployment rate is only one rung of what Statistics Canada actually measures.
+      </p>
+      <div class="hero-actions">
+        <a class="button button--primary" href="#ladder">
+          Read the ladder
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" /></svg>
+        </a>
+        <a class="button button--ghost" href="#ratio">Take the ratio test</a>
+      </div>
+      <p class="hero-fineprint">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14.5 14h-13L8 1.5Z" /><path d="M8 6v4M8 12v.1" /></svg>
+        A national picture can hide a tight local market. We show you where pressure is real — and where it isn’t.
+      </p>
+    </div>
+
+    <aside class="hero-card" aria-label="Unemployed people per open job">
+      <div class="hero-card-head">
+        <span class="mono-label">Unemployed people per open job</span>
+        <span class="tag"><span>{ratio.monthShort}</span></span>
+      </div>
+      <div class="hero-big" aria-hidden="true">
+        <span>{ratio.rounded}</span><span class="hero-big-x">×</span>
+      </div>
+      <div class="ratio-pictogram" role="img" aria-label="Two full person figures and most of a third, for every one open job">
+        <div class="pictogram-job">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="8" y="20" width="48" height="34" rx="4" />
+            <path d="M23 20v-5a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v5M8 35h48M27 35v4h10v-4" />
+          </svg>
+          <span>1 open job</span>
+        </div>
+        <div class="pictogram-arrow" aria-hidden="true">
+          <span>for every</span>
+          <svg viewBox="0 0 82 24"><path d="M2 12h74M66 4l10 8-10 8" /></svg>
+        </div>
+        <div class="pictogram-people">
+          <svg viewBox="0 0 116 62" aria-hidden="true">
+            <defs>
+              <clipPath id="partial-person"><rect x="0" y="0" width="116" height="44" /></clipPath>
+              <symbol id="person" viewBox="0 0 36 54">
+                <circle cx="18" cy="11" r="8" />
+                <path d="M5 52V34c0-8 5.5-14 13-14s13 6 13 14v18Z" />
+              </symbol>
+            </defs>
+            <use href="#person" x="0" y="4" width="32" height="50" class="person-full" />
+            <use href="#person" x="40" y="4" width="32" height="50" class="person-full" />
+            <use href="#person" x="80" y="4" width="32" height="50" class="person-outline" />
+            <g clip-path="url(#partial-person)">
+              <use href="#person" x="80" y="4" width="32" height="50" class="person-partial" />
+            </g>
+          </svg>
+          <span>{ratio.rounded} unemployed people</span>
+        </div>
+      </div>
+      <div class="hero-card-foot">
+        <div>
+          <span class="foot-num">{ratio.peopleLabel}</span>
+          <span class="foot-label">unemployed people</span>
+        </div>
+        <div class="foot-vs" aria-hidden="true">÷</div>
+        <div>
+          <span class="foot-num">{ratio.jobsLabel}</span>
+          <span class="foot-label">open jobs</span>
+        </div>
+      </div>
+      <p class="hero-card-note">
+        A real aggregate shortage would put this below <strong>1.0×</strong>. It has never happened nationally
+        since the survey began in 2015.
+      </p>
+      <p class="hero-card-source">Seasonally adjusted · Statistics Canada tables 14-10-0287-01 and 14-10-0432-01</p>
+    </aside>
+  </div>
+</section>
