@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { buildRatioRows, nearestIndex, tooltipPosition } from "@/lib/charts";
 import { clamp, formatInt, monthLong, monthShort } from "@/lib/format";
 import type { RatioPoint } from "@/lib/types";
@@ -431,9 +432,7 @@ export function RatioChart({ series }: RatioChartProps) {
           jobs
         </span>
       </div>
-      <p className="sr-only" id="ratio-status" role="status" aria-live="polite">
-        {status}
-      </p>
+      <LiveStatus id="ratio-status" message={status} />
       <details className="data-details data-details--dark">
         <summary>Show yearly ratio numbers</summary>
         <div

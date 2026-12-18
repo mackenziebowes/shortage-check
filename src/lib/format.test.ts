@@ -18,8 +18,31 @@ import {
 
 describe("format helpers", () => {
   it("parses months into year, month and absolute index", () => {
-    expect(parseMonth("2026-11")).toEqual({ year: 2026, month: 11, index: 2026 * 12 + 10 });
-    expect(parseMonth("1999-01")).toEqual({ year: 1999, month: 1, index: 1999 * 12 });
+    expect(parseMonth("2026-11")).toEqual({
+      year: 2026,
+      month: 11,
+      index: 2026 * 12 + 10,
+    });
+    expect(parseMonth("1999-01")).toEqual({
+      year: 1999,
+      month: 1,
+      index: 1999 * 12,
+    });
+    expect(parseMonth("")).toEqual({ year: 0, month: 1, index: 0 });
+    expect(parseMonth("2026")).toEqual({
+      year: 2026,
+      month: 1,
+      index: 2026 * 12,
+    });
+  });
+
+  it("handles invalid months with empty labels rather than crashing", () => {
+    expect(monthShort("2026-13")).toBe(" 2026");
+    expect(monthLong("2026-00")).toBe(" 2026");
+    expect(formatDateLabel("")).toBe("1 Jan ");
+    expect(formatDateLabel("2026-13-99")).toBe("99  2026");
+    expect(rangeLabel("2026-13", "2026-14")).toBe("– 2026");
+    expect(rangeLabel("2025-13", "2026-14")).toBe(" 2025– 2026");
   });
 
   it("formats short, long and quarter labels", () => {

@@ -4,10 +4,9 @@ import {
   PUMF_GROUPS,
   type PumfGroupKey,
 } from "./constants";
-import type { RowSource } from "./csv";
 import { formatWithCommas } from "./format";
 import { pySum, pythonRound } from "./rounding";
-import type { RateSeries } from "./statcan";
+import type { RateSeries, RowSource } from "./statcan";
 
 export interface PumfMeta {
   persistent_id?: string;
@@ -219,9 +218,9 @@ export function publishedRatesMap(
       throw new Error(`Published ${code} is missing reference month ${month}`);
     }
     latest[code] = point[1];
-    const window = series.slice(Math.max(0, index - 11), index + 1);
+    const recent = series.slice(Math.max(0, index - 11), index + 1);
     avg12[code] = pythonRound(
-      pySum(window.map((p) => p[1])) / window.length,
+      pySum(recent.map((p) => p[1])) / recent.length,
       2,
     );
   }
@@ -491,6 +490,7 @@ export async function parsePumf(
   const pumfR5: PumfR5 = {
     month,
     age_primary: "25_54",
+    category_note: "",
     basis:
       "Derived by this project from the LFS public-use microdata file, weighted with FINALWT. R4 = unemployed / labour force. R5 = (unemployed + discouraged) / (labour force + discouraged); discouraged = not in labour force, wanted work because none suitable available, and available.",
     source: {

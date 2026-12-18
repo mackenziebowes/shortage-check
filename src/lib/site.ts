@@ -1,3 +1,4 @@
+import { SECTOR_SHORT } from "@/content/rates";
 import {
   buildHistoryRows,
   buildHistorySeries,
@@ -9,24 +10,18 @@ import {
   formatInt,
   monthLong,
   monthShort,
-  pct1,
   quarterLabel,
 } from "./format";
 import {
   avg12,
-  getRate,
   latestPoint,
-  mean,
-  RATE_META,
   type RateValue,
   rollingAvg,
-  SECTOR_SHORT,
   yearAvg,
 } from "./rates";
 import type {
   LabourData,
   RateCode,
-  RateMode,
   RatioPoint,
   SectorRow,
   Series,
@@ -92,33 +87,45 @@ export interface SiteSummary {
   };
 }
 
+function requireValue<T>(value: T | null | undefined, label: string): T {
+  if (value === null || value === undefined)
+    throw new Error(`Missing ${label}`);
+  return value;
+}
+
+function lastOf<T>(items: ReadonlyArray<T> | undefined, label: string): T {
+  if (!items || items.length === 0) throw new Error(`Missing ${label}`);
+  return items[items.length - 1] as T;
+}
+
 export function compactMillions(thousands: number): string {
   return `${(thousands / 1000).toFixed(2)}M`;
 }
 
 export function buildSiteSummary(data: LabourData): SiteSummary {
-  const ratioSeries = data.ratio.Canada ?? [];
-  const latestRatio = ratioSeries[ratioSeries.length - 1] ?? [
-    "",
-    0,
-    0,
-    0,
-    null,
-    null,
-  ];
-  const latestLfsRate = latestPoint(data.lfs.Canada?.unemployment_rate ?? []);
-  const latestLfsUnemployment = latestPoint(
-    data.lfs.Canada?.unemployment ?? [],
+  const ratioSeries = requireValue(data.ratio.Canada, "Canada ratio series");
+  const latestRatio = lastOf(ratioSeries, "Canada ratio series");
+  const latestLfsRate = latestPoint(
+    requireValue(
+      data.lfs.Canada?.unemployment_rate,
+      "Canada unemployment rate",
+    ),
   );
-  const jvVacancies = latestPoint(data.jv.Canada?.vacancies ?? []);
-  const jvRate = latestPoint(data.jv.Canada?.vacancy_rate ?? []);
-  const canadaRates = data.rates.Canada;
-  if (!canadaRates) throw new Error("Missing Canada rates series");
+  const latestLfsUnemployment = latestPoint(
+    requireValue(data.lfs.Canada?.unemployment, "Canada unemployment level"),
+  );
+  const jvVacancies = latestPoint(
+    requireValue(data.jv.Canada?.vacancies, "Canada vacancies"),
+  );
+  const jvRate = latestPoint(
+    requireValue(data.jv.Canada?.vacancy_rate, "Canada vacancy rate"),
+  );
+  const canadaRates = requireValue(data.rates.Canada, "Canada rates series");
 
   const avg = {} as Record<RateCode, RateValue>;
   const latest = {} as Record<RateCode, RateValue>;
   for (const code of RATE_CODES) {
-    const series = canadaRates[code];
+    const series = requireValue(canadaRates[code], `Canada ${code} series`);
     avg[code] = avg12(series);
     latest[code] = latestPoint(series);
   }
@@ -127,21 +134,26 @@ export function buildSiteSummary(data: LabourData): SiteSummary {
   const r4Avg = avg.R4.value;
   const r8Avg = avg.R8.value;
   const baseline2019 = {
-    r1: yearAvg(canadaRates.R1, 2019),
-    r4: yearAvg(canadaRates.R4, 2019),
-    r8: yearAvg(canadaRates.R8, 2019),
+    r1: yearAvg(requireValue(canadaRates.R1, "Canada R1"), 2019),
+    r4: yearAvg(requireValue(canadaRates.R4, "Canada R4"), 2019),
+    r8: yearAvg(requireValue(canadaRates.R8, "Canada R8"), 2019),
   };
 
   const provinces = data.geographies
     .filter((geo) => geo !== "Canada")
-    .map((geo) => {
-      const series = data.ratio[geo] ?? [];
-      const point = series[series.length - 1];
-      return { geo, ratio: point?.[1] ?? 0 };
-    })
+    .map((geo) => ({
+      geo,
+      ratio: lastOf(
+        requireValue(data.ratio[geo], `ratio ${geo}`),
+        `ratio ${geo}`,
+      )[1],
+    }))
     .sort((a, b) => a.ratio - b.ratio);
-  const lowest = provinces[0] ?? { geo: "", ratio: 0 };
-  const highest = provinces[provinces.length - 1] ?? { geo: "", ratio: 0 };
+  const lowest = requireValue(provinces[0], "province list");
+  const highest = requireValue(
+    provinces[provinces.length - 1],
+    "province list",
+  );
   const ratesMonth = latest.R4.asOf;
   const ratioDate = latestRatio[0];
   const lfsMonth = latestLfsRate.asOf;
@@ -179,9 +191,9 @@ export function buildSiteSummary(data: LabourData): SiteSummary {
       r1SharePct: Math.round((r1Avg / r4Avg) * 100),
       r8GapAvg: r8Avg - r4Avg,
       r8GapLatest: latest.R8.value - latest.R4.value,
-      r1Vs2019: baseline2019.r1 ? r1Avg / baseline2019.r1 : 0,
-      r4Vs2019: baseline2019.r4 ? r4Avg / baseline2019.r4 : 0,
-      r8Vs2019: baseline2019.r8 ? r8Avg / baseline2019.r8 : 0,
+      r1Vs2019: baseline2019.r1 === null ? 0 : r1Avg / baseline2019.r1,
+      r4Vs2019: baseline2019.r4 === null ? 0 : r4Avg / baseline2019.r4,
+      r8Vs2019: baseline2019.r8 === null ? 0 : r8Avg / baseline2019.r8,
     },
     jv: {
       vacancies: jvVacancies.value,
@@ -205,13 +217,13 @@ export interface ScoreSparks {
 }
 
 export function buildScoreSparks(data: LabourData): ScoreSparks {
-  const canada = data.rates.Canada;
-  if (!canada) throw new Error("Missing Canada rates series");
+  const canada = requireValue(data.rates.Canada, "Canada rates series");
+  const jobs = requireValue(data.jv.Canada?.vacancies, "Canada vacancies");
   return {
-    r4: rollingAvg(canada.R4).slice(-60),
-    r8: rollingAvg(canada.R8).slice(-60),
-    r1: rollingAvg(canada.R1).slice(-60),
-    jobs: (data.jv.Canada?.vacancies ?? []).slice(-60),
+    r4: rollingAvg(requireValue(canada.R4, "Canada R4")).slice(-60),
+    r8: rollingAvg(requireValue(canada.R8, "Canada R8")).slice(-60),
+    r1: rollingAvg(requireValue(canada.R1, "Canada R1")).slice(-60),
+    jobs: jobs.slice(-60),
   };
 }
 
@@ -221,8 +233,7 @@ export interface HistoryModel {
 }
 
 export function buildHistoryModel(data: LabourData): HistoryModel {
-  const canada = data.rates.Canada;
-  if (!canada) throw new Error("Missing Canada rates series");
+  const canada = requireValue(data.rates.Canada, "Canada rates series");
   const points = buildHistorySeries(canada);
   return { points, rows: buildHistoryRows(points) };
 }
@@ -252,34 +263,38 @@ export function buildProvinceModels(
   data: LabourData,
   summary: SiteSummary,
 ): ProvinceModel[] {
-  const national = data.ratio.Canada ?? [];
-  const nationalLatest = national[national.length - 1];
-  const nationalRatio = nationalLatest?.[1] ?? 0;
+  const nationalLatest = lastOf(
+    requireValue(data.ratio.Canada, "Canada ratio series"),
+    "Canada ratio series",
+  );
+  const nationalRatio = nationalLatest[1];
 
   return data.geographies.map((geo) => {
-    const series = data.ratio[geo] ?? [];
-    const latest = series[series.length - 1] ?? ["", 0, 0, 0, null, null];
-    const r4 = latestPoint(data.lfs[geo]?.unemployment_rate ?? []);
-    const r8Series = data.rates[geo]?.R8 ?? [];
+    const series = requireValue(data.ratio[geo], `ratio ${geo}`);
+    const latest = lastOf(series, `ratio ${geo}`);
+    const r4 = latestPoint(
+      requireValue(data.lfs[geo]?.unemployment_rate, `unemployment ${geo}`),
+    );
+    const r8Series = requireValue(data.rates[geo]?.R8, `R8 ${geo}`);
     const r8Avg = avg12(r8Series);
     const r8Latest = latestPoint(r8Series);
-    const jv = latestPoint(data.jv[geo]?.vacancy_rate ?? []);
-    const lowPoint = series.reduce<RatioPoint | null>(
-      (best, point) => (best === null || point[1] < best[1] ? point : best),
-      null,
+    const jv = latestPoint(
+      requireValue(data.jv[geo]?.vacancy_rate, `vacancy rate ${geo}`),
+    );
+    const lowPoint = series.reduce((best, point) =>
+      point[1] < best[1] ? point : best,
     );
     const isCanada = geo === "Canada";
     let compareLead = "National benchmark.";
     let compareTail = `Every province sits above the 1.0 line today. ${summary.provinces.lowest.geo} is lowest at ${summary.provinces.lowest.ratio.toFixed(2)}; ${summary.provinces.highest.geo} is highest at ${summary.provinces.highest.ratio.toFixed(2)}.`;
     if (!isCanada) {
       const delta = latest[1] - nationalRatio;
-      const relation =
+      compareLead =
         Math.abs(delta) < 0.005
           ? "level with"
           : delta > 0
             ? `${delta.toFixed(2)} above`
             : `${Math.abs(delta).toFixed(2)} below`;
-      compareLead = relation;
       compareTail = `the national ratio of ${nationalRatio.toFixed(2)}.`;
     }
     return {
@@ -298,10 +313,7 @@ export function buildProvinceModels(
         latestMonthShort: monthShort(r8Latest.asOf),
       },
       jv: { rate: jv.value, monthShort: monthShort(jv.asOf) },
-      low: {
-        value: lowPoint?.[1] ?? 0,
-        monthShort: monthShort(lowPoint?.[0] ?? ""),
-      },
+      low: { value: lowPoint[1], monthShort: monthShort(lowPoint[0]) },
       monthsBelow: series.filter((point) => point[1] < 1).length,
       series,
     };
@@ -362,20 +374,12 @@ export function buildIndustryModel(data: LabourData): IndustryModel {
       aboveTotal: row.vacancy_rate > total.vacancy_rate,
     };
   });
-  const top = rows[0] ?? {
-    code: "",
-    fullName: "",
-    shortName: "",
-    vacancyRate: 0,
-    vacancies: 0,
-    wage: 0,
-    aboveTotal: false,
-  };
+  const top = requireValue(rows[0], "industry rows");
   const mostVacancies = rows.reduce(
     (best, row) => (row.vacancies > best.vacancies ? row : best),
     top,
   );
-  const lowest = rows[rows.length - 1] ?? top;
+  const lowest = lastOf(rows, "industry rows");
   return {
     totalRate: total.vacancy_rate,
     totalWage: total.wage,
@@ -386,20 +390,3 @@ export function buildIndustryModel(data: LabourData): IndustryModel {
     lowest,
   };
 }
-
-export function ladderRate(
-  data: LabourData,
-  code: RateCode,
-  mode: RateMode,
-): RateValue {
-  const series = data.rates.Canada?.[code] ?? [];
-  return getRate(series, mode);
-}
-
-export function rateSeries(data: LabourData, code: RateCode): SeriesLike {
-  return data.rates.Canada?.[code] ?? [];
-}
-
-type SeriesLike = ReadonlyArray<readonly [string, number]>;
-
-export { mean, pct1, RATE_META };

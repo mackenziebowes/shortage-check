@@ -38,10 +38,116 @@ describe("site model", () => {
   });
 
   it("throws when required Canadian series are missing", () => {
-    const broken = { ...data, rates: {} } as unknown as LabourData;
-    expect(() => buildSiteSummary(broken)).toThrow("Missing Canada rates");
-    expect(() => buildScoreSparks(broken)).toThrow("Missing Canada rates");
-    expect(() => buildHistoryModel(broken)).toThrow("Missing Canada rates");
+    const clone = () => structuredClone(data);
+    const missingRates = clone();
+    delete (missingRates.rates as Record<string, unknown>).Canada;
+    expect(() => buildSiteSummary(missingRates)).toThrow(
+      "Missing Canada rates series",
+    );
+    expect(() => buildScoreSparks(missingRates)).toThrow(
+      "Missing Canada rates series",
+    );
+    expect(() => buildHistoryModel(missingRates)).toThrow(
+      "Missing Canada rates series",
+    );
+
+    const missingRatio = clone();
+    delete (missingRatio.ratio as Record<string, unknown>).Canada;
+    expect(() => buildSiteSummary(missingRatio)).toThrow(
+      "Missing Canada ratio series",
+    );
+
+    const emptyRatio = clone();
+    emptyRatio.ratio.Canada = [];
+    expect(() => buildSiteSummary(emptyRatio)).toThrow(
+      "Missing Canada ratio series",
+    );
+
+    const missingLfs = clone();
+    delete (missingLfs.lfs as Record<string, unknown>).Canada;
+    expect(() => buildSiteSummary(missingLfs)).toThrow(
+      "Missing Canada unemployment rate",
+    );
+
+    const missingJv = clone();
+    delete (missingJv.jv as Record<string, unknown>).Canada;
+    expect(() => buildSiteSummary(missingJv)).toThrow(
+      "Missing Canada vacancies",
+    );
+
+    const missingCode = clone();
+    const canada = missingCode.rates.Canada as unknown as Record<
+      string,
+      unknown
+    >;
+    delete canada.R4;
+    expect(() => buildSiteSummary(missingCode)).toThrow(
+      "Missing Canada R4 series",
+    );
+
+    const missingProvince = clone();
+    missingProvince.geographies = ["Canada", "Ontario"];
+    delete (missingProvince.ratio as Record<string, unknown>).Ontario;
+    expect(() => buildSiteSummary(missingProvince)).toThrow(
+      "Missing ratio Ontario",
+    );
+
+    const missingProvinceR4 = clone();
+    missingProvinceR4.geographies = ["Canada", "Ontario"];
+    delete (missingProvinceR4.lfs as Record<string, unknown>).Ontario;
+    expect(() => buildProvinceModels(missingProvinceR4, summary)).toThrow(
+      "Missing unemployment Ontario",
+    );
+
+    const missingProvinceR8 = clone();
+    missingProvinceR8.geographies = ["Canada", "Ontario"];
+    delete (missingProvinceR8.rates as Record<string, unknown>).Ontario;
+    expect(() => buildProvinceModels(missingProvinceR8, summary)).toThrow(
+      "Missing R8 Ontario",
+    );
+
+    const missingProvinceJv = clone();
+    missingProvinceJv.geographies = ["Canada", "Ontario"];
+    delete (missingProvinceJv.jv as Record<string, unknown>).Ontario;
+    expect(() => buildProvinceModels(missingProvinceJv, summary)).toThrow(
+      "Missing vacancy rate Ontario",
+    );
+
+    const emptySectors = clone();
+    emptySectors.sectors.industries = [];
+    expect(() => buildIndustryModel(emptySectors)).toThrow(
+      "Missing industry rows",
+    );
+  });
+
+  it("falls back to zero 2019 ratios when baseline years are absent", () => {
+    const recentOnly = structuredClone(data);
+    const canada = recentOnly.rates.Canada;
+    if (!canada) throw new Error("fixture missing Canada rates");
+    for (const code of ["R1", "R4", "R8"] as const) {
+      canada[code] = canada[code].filter((point) => point[0] >= "2025-01");
+    }
+    const result = buildSiteSummary(recentOnly);
+    expect(result.rates.r1Vs2019).toBe(0);
+    expect(result.rates.r4Vs2019).toBe(0);
+    expect(result.rates.r8Vs2019).toBe(0);
+  });
+
+  it("handles a single industry without a recognised code", () => {
+    const custom = structuredClone(data);
+    custom.sectors.industries = [
+      {
+        industry: "Test industry",
+        vacancy_rate: 2,
+        vacancies: 0,
+        wage: 20,
+      },
+    ];
+    const model = buildIndustryModel(custom);
+    expect(model.rows[0]?.shortName).toBe("Test industry");
+    expect(model.rows[0]?.vacancies).toBe(0);
+    expect(model.top.code).toBe("");
+    expect(model.mostVacancies.fullName).toBe("Test industry");
   });
 
   it("builds sparklines, history, provinces and industry models", () => {
@@ -63,11 +169,15 @@ describe("site model", () => {
     expect(ontario?.compareLead).toMatch(/above/);
     expect(ontario?.compareTail.startsWith("the national ratio")).toBe(true);
     expect(ontario?.monthsBelow).toBe(0);
-    expect(provinces.find((model) => model.geo === "Quebec")?.monthsBelow).toBeGreaterThan(0);
+    expect(
+      provinces.find((model) => model.geo === "Quebec")?.monthsBelow,
+    ).toBeGreaterThan(0);
     const industry = buildIndustryModel(data);
     expect(industry.rows).toHaveLength(20);
     expect(industry.top.fullName).toBe("Accommodation and food services");
-    expect(industry.mostVacancies.fullName).toBe("Health care and social assistance");
+    expect(industry.mostVacancies.fullName).toBe(
+      "Health care and social assistance",
+    );
     expect(industry.lowest.fullName).toBe("Educational services");
     expect(industry.top.aboveTotal).toBe(true);
     expect(industry.lowest.aboveTotal).toBe(false);

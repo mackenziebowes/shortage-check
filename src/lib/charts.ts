@@ -154,7 +154,7 @@ export function buildHistoryRows(
   const years = Array.from(byYear.keys());
   const latestYear = years[years.length - 1];
   return years.map((year) => {
-    const list = byYear.get(year) ?? [];
+    const list = byYear.get(year) as HistoryPoint[];
     const r8 = mean(list.map((point) => point.r8));
     const r4 = mean(list.map((point) => point.r4));
     const r1 = mean(list.map((point) => point.r1));
@@ -188,7 +188,7 @@ export function buildRatioRows(series: ReadonlyArray<RatioPoint>): RatioRow[] {
   const years = Array.from(byYear.keys());
   const latestYear = years[years.length - 1];
   return years.map((year) => {
-    const list = byYear.get(year) ?? [];
+    const list = byYear.get(year) as RatioPoint[];
     const ratios = list.map((point) => point[1]);
     return {
       label: year === latestYear ? `${year} YTD` : year,

@@ -69,7 +69,7 @@ export function formatWage(value: number | null | undefined): string {
 
 export function signedPoints(delta: number): string {
   const rounded = Math.round(delta * 10) / 10;
-  if (Math.abs(rounded) < 0.05) return "0.0 pts";
+  if (rounded === 0) return "0.0 pts";
   return `${rounded > 0 ? "+" : "−"}${Math.abs(rounded).toFixed(1)} pts`;
 }
 

@@ -7,9 +7,11 @@ import {
   useState,
 } from "react";
 import { Sparkline } from "@/components/charts/Sparkline";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { SegmentedToggle } from "@/components/ui/SegmentedToggle";
+import { RATE_META } from "@/content/rates";
 import { clamp, monthLong, monthShort } from "@/lib/format";
-import { getRate, RATE_META, relativeToR4, rollingAvg } from "@/lib/rates";
+import { getRate, relativeToR4, rollingAvg } from "@/lib/rates";
 import type { RateCode, RateMode, Series } from "@/lib/types";
 import { RATE_CODES } from "@/lib/types";
 
@@ -336,9 +338,7 @@ export function LadderExplorer({
           </div>
         </aside>
       </div>
-      <p className="sr-only" id="rate-status" role="status" aria-live="polite">
-        {status}
-      </p>
+      <LiveStatus id="rate-status" message={status} />
     </>
   );
 }

@@ -2995,10 +2995,19 @@ main:focus {
 
 @media (max-width: 1120px) {
   .nav {
-    gap: 15px;
+    display: none;
   }
-  .nav a {
-    font-size: 13px;
+  .nav-toggle {
+    display: inline-grid;
+  }
+  .mobile-nav:not([hidden]) {
+    display: block;
+  }
+  .header-inner {
+    gap: 12px;
+  }
+  .header-status {
+    margin-left: auto;
   }
   .hero-grid {
     gap: 38px;

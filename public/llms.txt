@@ -1,9 +1,10 @@
 # The Shortage Check
 
-> A static data-journalism page on Canada's labour market: supplementary unemployment rates R1–R8, the ratio of unemployed people to open jobs, provincial comparisons, long-run rates, and industry vacancy rates.
+> A static data-journalism page on Canada's labour market: supplementary unemployment rates R1–R8, the ratio of unemployed people to open jobs, provincial comparisons, long-run rates, industry vacancy rates, and who is being left out.
 
-Canonical: https://mackenziebowes.github.io/shortage-check/
-Data: https://mackenziebowes.github.io/shortage-check/data/labour.json
+Canonical: https://shortage-check.timelessphoto.workers.dev/
+Data: https://shortage-check.timelessphoto.workers.dev/data/labour.json
+Questions data: https://shortage-check.timelessphoto.workers.dev/data/questions.json
 
 ## Definitions and basis
 
@@ -20,6 +21,7 @@ Data: https://mackenziebowes.github.io/shortage-check/data/labour.json
 - #provinces — province rankings and detail
 - #long-view — R8, R4 and R1 since 1998, 12-month averages
 - #industries — job vacancy rate, open jobs and offered wage by industry
+- #left-out — immigrant unemployment by years since landing; derived R5 by immigrant status (indicative); why R5 barely moves; age and gender context; six questions checked
 - #claim-test — four questions before accepting a shortage claim
 - #method — definitions, limits, Statistics Canada source tables, downloadable JSON
 
@@ -29,8 +31,10 @@ Data: https://mackenziebowes.github.io/shortage-check/data/labour.json
 - 14-10-0287-01 Labour force characteristics, monthly, seasonally adjusted
 - 14-10-0432-01 Job vacancies by province, monthly, seasonally adjusted
 - 14-10-0442-01 Job vacancies by industry, quarterly, unadjusted
+- 14-10-0471-01 Immigrant labour force characteristics, monthly, three-month moving average, unadjusted
+- LFS public-use microdata file (PUMF), monthly, derived R5 by immigrant status
 
 ## Access
 
-- Headline numbers, selectors, charts (keyboard arrows, Home and End) and data tables are in the page HTML. A static snapshot is embedded for no-JS and data-load failure states.
-- No trackers, cookies, ads, or external runtime dependencies.
+- The page is server-rendered at build time; interactive islands hydrate for ladder selection, province/industry pickers, charts (keyboard arrows, Home and End) and copy receipt.
+- No trackers, cookies, ads, or external runtime requests.

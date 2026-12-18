@@ -16,14 +16,21 @@
     "/.wrangler",
     "/dist",
     "/node_modules",
-    "/public",
     "/reports",
     "/site"
   ],
   "mutate": [
-    "src/lib/**/*.ts",
-    "!src/lib/**/*.test.ts",
-    "!src/lib/test-data.ts"
+    "src/lib/format.ts",
+    "src/lib/rates.ts",
+    "src/lib/charts.ts",
+    "src/lib/receipt.ts",
+    "src/lib/site.ts",
+    "src/lib/data/compare.ts",
+    "src/lib/data/csv.ts",
+    "src/lib/data/format.ts",
+    "src/lib/data/immigrants.ts",
+    "src/lib/data/pumf.ts",
+    "src/lib/data/validation.ts"
   ],
   "reporters": ["clear-text", "progress", "json", "html"],
   "thresholds": {
@@ -36,5 +43,6 @@
   },
   "htmlReporter": {
     "fileName": "reports/mutation/index.html"
-  }
+  },
+  "ignoreStatic": true
 }

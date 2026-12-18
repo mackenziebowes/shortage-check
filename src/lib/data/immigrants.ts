@@ -32,7 +32,7 @@ export interface ImmigrantLanding {
     key: string;
     label: string;
     short: string;
-    rates: { 25_54: ImmigrantRates };
+    rates: { "25_54": ImmigrantRates };
   }>;
   aggregates: Record<
     string,
@@ -149,7 +149,12 @@ export async function parseImmigrants(
 
   const groups: ImmigrantLanding["groups"] = [];
   for (const [key, , label, short] of IMMIGRANT_GROUPS) {
-    const group = { key, label, short, rates: {} as { 25_54: ImmigrantRates } };
+    const group = {
+      key,
+      label,
+      short,
+      rates: {} as { "25_54": ImmigrantRates },
+    };
     for (const indicator of ["unemployment", "employment", "participation"]) {
       requireValue(key, "25_54", indicator);
     }

@@ -4,7 +4,7 @@
 
 A static data-journalism site that tests national “labour shortage” claims against Statistics Canada’s public numbers. The headline: in September 2026 there were **2.79 unemployed people for every open job** in Canada — and the ratio has not been below 1.0 once since the Job Vacancy and Wage Survey began in April 2015.
 
-Live site: <https://mackenziebowes.github.io/shortage-check/>
+Live site: <https://shortage-check.timelessphoto.workers.dev/>
 
 ## What is on the page
 
@@ -17,22 +17,26 @@ Live site: <https://mackenziebowes.github.io/shortage-check/>
 - **The pocket test** — four questions to ask before accepting a shortage claim.
 - **The receipts** — sources, formulas, limitations, and downloadable datasets.
 
+## Stack
+
+- **Astro 7** static output + **React 19 islands** using local primitives built on `@ui-sdk/react`.
+- **Bun** for installs, scripts and the data pipeline; `bun.lock` is the only lockfile.
+- **Biome** for TS/TSX/CSS/JSON linting and formatting; `astro check` for `.astro` templates and TypeScript; `scripts/check-architecture.ts` for project rules.
+- **Vitest** unit tests and **Stryker** mutation testing with an enforced **85% break threshold**.
+- **Cloudflare Workers static assets** via `wrangler.jsonc` → `bun run deploy`.
+- Browser verification uses Rotunda / `seat`, not Playwright.
+
 ## Run it locally
 
-The site is plain HTML, CSS, and JavaScript. No build step, no framework, no third-party requests.
-
 ```bash
-./scripts/serve.sh
-# → http://127.0.0.1:4173
+bun install
+bun run dev        # http://127.0.0.1:8080
+# or build + preview the exact production output:
+bun run build
+bun run preview    # http://127.0.0.1:8080
 ```
 
-Or:
-
-```bash
-python3 -m http.server 4173 --bind 127.0.0.1 --directory site
-```
-
-It must be served over HTTP (not opened as a `file://` URL) so `data/labour.json` and `data/questions.json` can be fetched.
+`bun run gate` runs lint + build + tests + Stryker + data verification. `scripts/serve.sh` is a convenience wrapper around `bun run preview`.
 
 ## Refresh the data
 
@@ -47,19 +51,22 @@ The Bun/TypeScript pipeline writes compact, validated JSON files:
 - `public/data/labour.json` — original R1–R8, Labour Force Survey, job vacancy and industry series.
 - `public/data/questions.json` — immigrant-by-years-since-landing table, derived PUMF R5 by immigrant status, NILF/discouraged/involuntary part-time counts, age and gender context.
 
-It fails loudly if a source table changes shape or stops publishing. **PUMF/Borealis outage policy:** discovering and downloading the monthly LFS PUMF from Borealis is best-effort. If Borealis or the PUMF download/parse fails, `scripts/data/fetch.ts` logs a warning and carries forward the last good PUMF-derived fields (`pumf_r5`, `why_r5_moves`) from the existing `questions.json`, while still refreshing the StatCan-derived fields. If no previous PUMF data exists, those fields are omitted and the site keeps its built-in snapshot. StatCan CSV tables are always fetched fresh (or reused with `--use-cache`).
+It fails loudly if a source table changes shape or stops publishing. **PUMF/Borealis outage policy:** discovering and downloading the monthly LFS PUMF from Borealis is best-effort. If Borealis or the PUMF download/parse fails, `scripts/data/fetch.ts` logs a warning and carries forward the last good PUMF-derived fields (`pumf_r5`, `why_r5_moves`) from the existing `questions.json`, while still refreshing the StatCan-derived fields. If no previous PUMF data exists, those fields are omitted and the derived R5 block is left out of the build rather than showing stale numbers. StatCan CSV tables are always fetched fresh (or reused with `--use-cache`).
 
-### Automated tracking
+### Automated tracking and deploy
 
 `.github/workflows/update.yml` runs every **Friday at 13:17 UTC** (after the usual 08:30 ET Labour Force Survey release), and can also be triggered manually:
 
 1. downloads the StatCan tables and discovers/downloads the latest English LFS PUMF on Borealis;
 2. rebuilds `public/data/labour.json` and `public/data/questions.json` and validates them;
 3. runs `scripts/data/verify.ts` (`bun run data:verify`) to recheck totals and source values against the downloaded files;
-4. commits the refreshed JSON only if source data changed (the `meta.generated_at` timestamp is preserved when nothing else moved, so unchanged weeks create no commit);
-5. deploys `site/` to GitHub Pages.
+4. runs lint, tests and the Astro production build;
+5. commits the refreshed JSON only if source data changed (the `meta.generated_at` timestamp is preserved when nothing else moved, so unchanged weeks create no commit);
+6. deploys `dist/` to Cloudflare Workers with `wrangler deploy` (requires the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets).
 
-The browser never scrapes StatCan or Borealis directly. It loads the small, cached JSON that the scheduled job rebuilds.
+The browser never scrapes StatCan or Borealis directly: Astro reads the committed JSON at build time and renders the page and charts into HTML. Local/manual deploy: `bun run build && bun run deploy` (uses the local Wrangler OAuth session).
+
+Preview URL: <https://shortage-check.timelessphoto.workers.dev/>. The set `SITE_URL` env var overrides Astro's canonical/OG base URL (defaults to that Workers URL).
 
 ## Sources
 
@@ -103,22 +110,31 @@ The page does not allege motive or call anyone a liar. The test is simple enough
 ## Files
 
 ```text
-scripts/data/fetch.ts         StatCan + Borealis download/parse/validate → public/data/labour.json + questions.json
-scripts/data/verify.ts        recompute checks vs cached source files and internal JSON consistency
-scripts/data/io.ts            download, zip/TSV streaming and cache IO
-src/lib/data/                 pure parsing, calculations, schemas, validation and Vitest tests
-public/data/labour.json       generated dataset (also downloadable from the page)
-public/data/questions.json    generated questions dataset
-pipeline/                     legacy Python pipeline retained for reference until removal
-site/index.html               narrative and markup
-site/styles.css               visual system and responsive layout (original sections)
-site/questions.css            styles for the "Who is left out?" section only
-site/app.js                   bindings, SVG charts, interactions, copy-receipt
-site/questions.js             bindings, bars/tables/toggle for the questions section
-site/assets/fonts/            self-hosted Fraunces, Instrument Sans, IBM Plex Mono
-scripts/update-data.sh        convenience wrapper for the pipeline
-scripts/serve.sh              local preview server
-.github/workflows/update.yml  weekly refresh + verify + GitHub Pages deploy
+astro.config.mjs               Astro static config (React integration, site URL)
+wrangler.jsonc                 Cloudflare Worker static-assets config (dist/)
+biome.json                     Biome lint/format rules + narrow chart/section a11y overrides
+stryker.config.json            Stryker scope + 85% break threshold
+vitest.config.ts               unit test config
+vitest.mutation.config.ts      focused mutation test config
+scripts/check-architecture.ts  pure-lib boundary, component sizes/meta, bun-only, zero-Python checks
+scripts/data/fetch.ts          StatCan + Borealis download/parse/validate → public/data/*.json
+scripts/data/verify.ts         independent source/JSON checks (184 checks)
+scripts/data/io.ts             download, zip/TSV streaming and cache I/O
+src/pages/index.astro          page composition + build-time data loading
+src/layouts/BaseLayout.astro   document head, meta, canonical, OG
+src/components/layout/         SiteHeader (React island), SiteFooter
+src/components/sections/       Hero, Scoreboard, Ladder, Ratio, Provinces, LongView, Industries, Questions, ClaimTest, Method
+src/components/charts/         Sparkline, ProvinceSpark, RatioChart, HistoryChart
+src/components/ui/             Button, SegmentedToggle, LiveStatus, CopyReceiptButton + registry.md
+src/content/rates.ts           editorial rate definitions and sector labels
+src/lib/                       pure logic: format, rates, charts, site model, receipt
+src/lib/data/                  pure parsing, calculations, schemas, validation + tests
+src/styles/                    global.css, questions.css (self-hosted fonts under public/assets/fonts)
+public/data/labour.json        generated dataset (downloadable from the page)
+public/data/questions.json     generated questions dataset
+public/assets/, public/llms.txt
+.github/workflows/update.yml   weekly refresh + verify + lint/build + Cloudflare deploy
+AGENTS.md                      project rules for agents
 ```
 
 ## Data shape (`public/data/labour.json`)
@@ -143,9 +159,10 @@ Unchanged from the original site:
 - `gender_context`: `month`, `basis`, `groups` (`women`, `men`, `total` with unemployment/employment/participation rates, seasonally adjusted 25–54).
 - `pumf_r5` and `why_r5_moves` can be `null` only if a PUMF failure occurs with no previous `questions.json` to carry forward.
 
-## Design notes
+## Design and engineering notes
 
 - Palette: paper `#f3eee2`, ink `#14221b`, signal red `#df4f2b`, deep green `#0e4b3a`, ochre `#b97f17`.
 - Type: Fraunces (display), Instrument Sans (text), IBM Plex Mono (data labels).
-- Charts are hand-built SVG with pointer, touch, and keyboard (← → Home End) exploration plus expandable yearly data tables; the questions section adds lightweight CSS bars, a scope toggle for the derived R5 table, and accessible tables.
-- No trackers, cookies, ads, or external runtime requests.
+- Charts are hand-built SVG React islands with pointer, touch, and keyboard (← → Home End) exploration plus expandable yearly data tables; the questions section adds lightweight CSS bars, an R5 scope toggle, and accessible tables.
+- No trackers, cookies, ads, or external runtime requests. Fonts are self-hosted.
+- Stryker mutation scope covers pure math/validation/parsing modules (`src/lib/format.ts`, `rates.ts`, `charts.ts`, `receipt.ts`, `site.ts`, and the pure `src/lib/data/` calculation/validation modules). Download/IO orchestration, schemas/constants and editorial copy are excluded and protected by `data:verify`, `astro check` and architecture checks instead.

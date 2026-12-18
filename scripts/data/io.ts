@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 import { createHash } from "node:crypto";
 import { mkdir, open, readFile, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";

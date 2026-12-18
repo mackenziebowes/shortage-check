@@ -8,3 +8,15 @@ reports/mutation/
 coverage/
 *.part
 .DS_Store
+
+# local scratch
+.*-output.txt
+.*-fix.txt
+.data-refresh.txt
+.shots-*
+.preview.log
+.questions.pretty.txt
+.stryker-status
+.live.html
+.cf-*
+.stryker-tmp/

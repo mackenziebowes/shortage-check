@@ -618,7 +618,7 @@ async function verifyStatcanSources(questions: QuestionsData): Promise<void> {
     (sum, age) => sum + (bornWeights[age] ?? 0),
     0,
   );
-  for (const status of ["landed_all", "born_canada"]) {
+  for (const status of ["landed_all", "born_canada"] as const) {
     for (const metric of [
       "unemployment",
       "employment",

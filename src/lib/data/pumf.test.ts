@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Row } from "./csv";
 import {
+  type ParsePumfOptions,
   PUMF_REQUIRED_COLUMNS,
   type PumfMeta,
   parsePumf,
@@ -95,9 +96,9 @@ const OPTIONS = { minRows: 0, minPopulation: 0 };
 
 async function parseFixture(
   rows: Row[] = successRows(),
-  options = OPTIONS,
-  meta = metaFixture(),
-  rates = ratesFixture(),
+  options: ParsePumfOptions = OPTIONS,
+  meta: PumfMeta = metaFixture(),
+  rates: Record<string, RateSeries[]> = ratesFixture(),
   headers: string[] = [...PUMF_REQUIRED_COLUMNS],
 ) {
   return parsePumf(headers, rows, meta, rates, options);
@@ -270,7 +271,7 @@ describe("parsePumf", () => {
         !(row.LFSSTAT === "4" && row.SURVYEAR === "2026" && row.IMMIG === "3"),
     );
     const rates = ratesFixture();
-    rates.R5 = rates.R5?.map(([month]) => [month, 6.5] as RateSeries);
+    rates.R5 = (rates.R5 ?? []).map(([month]) => [month, 6.5] as RateSeries);
     const meta = metaFixture({
       publication_date: undefined,
       version: undefined,
@@ -332,7 +333,7 @@ describe("parsePumf", () => {
     ];
     for (const [override, message] of badCases) {
       const rows = successRows();
-      rows[0] = { ...(rows[0] as Row), ...override };
+      rows[0] = { ...(rows[0] as Row), ...override } as Row;
       await expect(parseFixture(rows)).rejects.toThrow(message);
     }
   });
@@ -356,13 +357,13 @@ describe("parsePumf", () => {
     );
 
     const rates = ratesFixture();
-    rates.R4 = rates.R4?.map(([month]) => [month, 9] as RateSeries);
+    rates.R4 = (rates.R4 ?? []).map(([month]) => [month, 9] as RateSeries);
     await expect(
       parseFixture(successRows(), OPTIONS, metaFixture(), rates),
     ).rejects.toThrow("do not match published");
 
     const ratesR5 = ratesFixture();
-    ratesR5.R5 = ratesR5.R5?.map(([month]) => [month, 9] as RateSeries);
+    ratesR5.R5 = (ratesR5.R5 ?? []).map(([month]) => [month, 9] as RateSeries);
     await expect(
       parseFixture(successRows(), OPTIONS, metaFixture(), ratesR5),
     ).rejects.toThrow("do not match published");

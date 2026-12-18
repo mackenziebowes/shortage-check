@@ -344,16 +344,14 @@ export function buildQuestionsDataset(
   }
 
   const immWindowStart = imm.window_start;
-  const older = (genderContext.older_55_64 ?? {}) as Partial<
-    GenderContext["older_55_64"]
-  >;
-  const oldSa = older.seasonally_adjusted ?? {};
-  const oldUnadj = older.unadjusted ?? {};
+  const older = (genderContext as Partial<GenderContext>).older_55_64;
+  const oldSa = older?.seasonally_adjusted;
+  const oldUnadj = older?.unadjusted;
   const ageWindowStart = firstAge?.window_start ?? "";
   const notes = [
     `Immigrant unemployment by years since landing is from table 14-10-0471-01: three-month moving average ending ${immMonth} (${immWindowStart} to ${immMonth}), unadjusted, Canada excluding territories, total gender. Ages 25–54 are the primary comparison; 15+ is used only for the age-composition context, not by years since landing.`,
     "R5 by immigrant status is derived by this project from the Labour Force Survey public-use microdata file (PUMF), weighted with FINALWT. It is not an official Statistics Canada series and is indicative only for the immigrant subgroups. The PUMF only separates landed 10 years or less, landed more than 10 years, and non-immigrants; PUMF 'non-immigrant' includes all non-landed persons (including non-permanent residents), not just the Canadian-born, and the PUMF is a single unadjusted month. These categories and window are not comparable to table 14-10-0471-01's <=5 / >5-10 / >10 / born-in-Canada categories and three-month average.",
-    `Age-context R1/R4/R8 figures are trailing 12-month averages (${ageWindowStart} to ${ratesMonth}) of unadjusted monthly rates from table 14-10-0077-01. Employment and participation rates by age are from table 14-10-0471-01 (three-month moving average ending ${immMonth}, ${immWindowStart} to ${immMonth}, unadjusted, total population); for comparison, 55–64 employment is ${formatNoteNumber(oldSa.employment_rate)}% seasonally adjusted (${formatNoteNumber(oldUnadj.employment_rate)}% unadjusted) in ${oldSa.month ?? genderMonth} from table 14-10-0287-01. The 55+ employment rate largely reflects the retired 65+ share. Women+/Men+ figures are seasonally adjusted ${genderMonth}, ages 25–54, from table 14-10-0287-01; the 0.2-point unemployment difference is within sampling error.`,
+    `Age-context R1/R4/R8 figures are trailing 12-month averages (${ageWindowStart} to ${ratesMonth}) of unadjusted monthly rates from table 14-10-0077-01. Employment and participation rates by age are from table 14-10-0471-01 (three-month moving average ending ${immMonth}, ${immWindowStart} to ${immMonth}, unadjusted, total population); for comparison, 55–64 employment is ${formatNoteNumber(oldSa?.employment_rate)}% seasonally adjusted (${formatNoteNumber(oldUnadj?.employment_rate)}% unadjusted) in ${oldSa?.month ?? genderMonth} from table 14-10-0287-01. The 55+ employment rate largely reflects the retired 65+ share. Women+/Men+ figures are seasonally adjusted ${genderMonth}, ages 25–54, from table 14-10-0287-01; the 0.2-point unemployment difference is within sampling error.`,
     "Discouraged-searcher and NILF counts are weighted PUMF totals; published R4–R8 comparison values are from table 14-10-0077-01 for the PUMF reference month. R5 adds only discouraged searchers; R8 includes discouraged searchers, the waiting group, and a full-time-equivalent portion of involuntary part-time work, and is a labour-underutilization measure, not a headcount.",
     "Age-standardised 15+ comparisons standardise to the born-in-Canada age mix (15–24, 25–54, 55+) using table 14-10-0471-01 populations and rates. Narrowing by years since landing is cross-sectional (different arrival cohorts at one point in time), not longitudinal; it is consistent with a settlement/Canadian-experience effect, not proof of a first-job filter.",
     "Aggregate outcomes cannot test employer intent or hiring discrimination. Immigrant, gender and age gaps are consistent with several explanations, including age composition, age at arrival, credentials, language, networks, selection, and employer screens such as 'Canadian experience'. Audits, job-ad analysis and hiring-funnel data would be needed to test employer behaviour directly.",
@@ -405,7 +403,7 @@ export function buildQuestionsDataset(
       basis:
         "R1/R4/R8: trailing 12-month average of unadjusted monthly rates (table 14-10-0077-01). Employment and participation: three-month moving average ending latest month, unadjusted, total population (table 14-10-0471-01).",
       groups: ageGroups,
-      older_55_64: older as GenderContext["older_55_64"],
+      older_55_64: older ?? {},
     },
     gender_context: gender,
   };

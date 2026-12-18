@@ -1,7 +1,7 @@
 import { Button as UiButton } from "@ui-sdk/react/button";
 import { useEffect, useId, useRef, useState } from "react";
-import { copyText } from "@/lib/receipt";
 import { Button } from "../Button";
+import { copyText } from "./clipboard";
 
 export interface CopyReceiptButtonProps {
   receipt: string;

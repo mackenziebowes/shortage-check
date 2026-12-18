@@ -174,8 +174,8 @@ export async function parseRates(
       if (points.length < 12) {
         throw new Error(`Short age-specific rate series: ${key} ${code}`);
       }
-      const window = points.slice(-12);
-      const avg12 = pythonRound(pySum(window.map((p) => p[1])) / 12, 2);
+      const recent = points.slice(-12);
+      const avg12 = pythonRound(pySum(recent.map((p) => p[1])) / 12, 2);
       entry[
         `${code.toLowerCase()}_avg12` as "r1_avg12" | "r4_avg12" | "r8_avg12"
       ] = avg12;
@@ -196,7 +196,7 @@ export async function parseRates(
 export async function parseLfs(
   rows: RowSource,
 ): Promise<{ data: LfsByGeo; genderContext: GenderContext }> {
-  const want: Record<string, string> = {
+  const want: Record<string, keyof LfsSeries> = {
     Unemployment: "unemployment",
     "Unemployment rate": "unemployment_rate",
   };
@@ -358,7 +358,7 @@ export async function parseLfs(
 }
 
 export async function parseJv(rows: RowSource): Promise<JvByGeo> {
-  const want: Record<string, string> = {
+  const want: Record<string, keyof JvSeries> = {
     "Job vacancies": "vacancies",
     "Job vacancy rate": "vacancy_rate",
   };

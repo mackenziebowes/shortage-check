@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import {
   type HistoryPoint,
   type HistoryRow,
@@ -71,9 +72,9 @@ export function HistoryChart({ points, rows }: HistoryChartProps) {
   const xScale = (index: number) =>
     m.left + (index / Math.max(1, n - 1)) * innerW;
   const yScale = (value: number) => m.top + innerH - (value / maxY) * innerH;
-  const p8 = pathFor(points, X, Y, "r8");
-  const p4 = pathFor(points, X, Y, "r4");
-  const p1 = pathFor(points, X, Y, "r1");
+  const p8 = pathFor(points, xScale, yScale, "r8");
+  const p4 = pathFor(points, xScale, yScale, "r4");
+  const p1 = pathFor(points, xScale, yScale, "r1");
   const gapArea = `${p8} ${points
     .slice()
     .reverse()
@@ -366,14 +367,7 @@ export function HistoryChart({ points, rows }: HistoryChartProps) {
           R4
         </span>
       </div>
-      <p
-        className="sr-only"
-        id="history-status"
-        role="status"
-        aria-live="polite"
-      >
-        {status}
-      </p>
+      <LiveStatus id="history-status" message={status} />
       <details className="data-details">
         <summary>Show yearly R8, R4 and R1 numbers</summary>
         <div
