@@ -62,7 +62,7 @@ It fails loudly if a source table changes shape or stops publishing. **PUMF/Bore
 3. runs `scripts/data/verify.ts` (`bun run data:verify`) to recheck totals and source values against the downloaded files;
 4. runs lint, tests and the Astro production build;
 5. commits the refreshed JSON only if source data changed (the `meta.generated_at` timestamp is preserved when nothing else moved, so unchanged weeks create no commit);
-6. deploys `dist/` to Cloudflare Workers with `wrangler deploy` (requires the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets).
+6. deploys `dist/` to Cloudflare Workers with `wrangler deploy` (requires a `CLOUDFLARE_API_TOKEN` repository secret; the account ID and custom domain live in `wrangler.jsonc`).
 
 The browser never scrapes StatCan or Borealis directly: Astro reads the committed JSON at build time and renders the page and charts into HTML. Local/manual deploy: `bun run build && bun run deploy` (uses the local Wrangler OAuth session).
 

@@ -1,6 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "shortage-check",
+  "account_id": "0761fe13ccad072ec8c742a8aa8e96a4",
+  "workers_dev": false,
   "compatibility_date": "2026-12-18",
   "assets": {
     "directory": "./dist"
