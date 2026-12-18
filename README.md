@@ -48,7 +48,7 @@ The pipeline uses only the Python standard library and writes a compact, validat
 
 1. downloads the four Statistics Canada tables;
 2. rebuilds `site/data/labour.json` and validates it;
-3. commits the refreshed JSON only if it changed;
+3. commits the refreshed JSON only if the source data changed (the build timestamp is preserved when nothing else moved);
 4. deploys `site/` to GitHub Pages.
 
 The browser never scrapes StatCan directly. It loads the small, cached JSON that the scheduled job rebuilds.

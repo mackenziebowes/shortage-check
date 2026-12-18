@@ -13,6 +13,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import io
 import json
@@ -337,6 +338,26 @@ def main() -> int:
 
     data = build(args.output, args.use_cache)
     validate(data)
+
+    # Keep the previous timestamp when nothing but the clock changed, so the
+    # weekly scheduler does not create empty commits.
+    if args.output.exists():
+        try:
+            previous = json.loads(args.output.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous = None
+        if previous:
+            before = copy.deepcopy(previous)
+            after = copy.deepcopy(data)
+            before["meta"].pop("generated_at", None)
+            after["meta"].pop("generated_at", None)
+            if before == after:
+                new_text = json.dumps(previous, ensure_ascii=False, separators=(",", ":"))
+                if new_text == args.output.read_text(encoding="utf-8"):
+                    log(f"No data changes in {args.output.name}; nothing to rewrite.")
+                    return 0
+                data = previous
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.output.with_suffix(".json.part")
     tmp.write_text(
