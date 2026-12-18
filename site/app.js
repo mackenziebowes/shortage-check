@@ -89,6 +89,7 @@
     rateMode: 'avg12',
     selectedRate: 'R4',
     selectedProvince: 'Canada',
+    selectedSector: null,
     data: null,
   };
 
@@ -182,6 +183,27 @@
     $$(`[data-bind="${key}"]`).forEach((el) => { el.textContent = text; });
   }
 
+  function setStatus(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function handleRadioArrows(event, rows, onPick) {
+    const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+    if (!keys.includes(event.key)) return;
+    const current = rows.indexOf(event.target.closest('[role="radio"]'));
+    if (current < 0) return;
+    event.preventDefault();
+    let next = current;
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = rows.length - 1;
+    else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = Math.max(0, current - 1);
+    else next = Math.min(rows.length - 1, current + 1);
+    onPick(rows[next]);
+  }
+
+  const isNarrow = () => window.matchMedia('(max-width: 1000px)').matches;
+
   /* ───────────────────────── Summary & static bindings ───────────────────────── */
 
   function computeSummary() {
@@ -231,6 +253,10 @@
 
     bind('generated-short', generated);
     bind('generated-date', generated);
+    const [genDay, genMonth] = generated.split(' ');
+    bind('generated-day', `${genDay} ${genMonth}`);
+    const statusLink = $('.header-status');
+    if (statusLink) statusLink.setAttribute('aria-label', `Data status and method. Updated ${generated}.`);
     bind('latest-line', `Jobs ${monthShort(s.lfsMonth)} · Vacancies ${monthShort(s.jvMonth)}`);
     bind('hero-ratio', ratio.toFixed(1));
     bind('hero-ratio-exact', ratio.toFixed(2));
@@ -358,6 +384,8 @@
 
   function renderRates() {
     const list = $('#rate-list');
+    list.setAttribute('role', 'radiogroup');
+    list.setAttribute('aria-label', 'Supplementary unemployment rates R1 through R8');
     const mode = state.rateMode;
     const maxScale = 10;
     list.innerHTML = RATE_CODES.map((code) => {
@@ -365,7 +393,7 @@
       const { value } = getRate(code, mode);
       const width = clamp((value / maxScale) * 100, 0, 100);
       const active = code === state.selectedRate;
-      return `<button type="button" class="rate-row${active ? ' is-active' : ''}" data-code="${code}" data-family="${meta.family}" aria-pressed="${active}" style="--bar-color:${meta.color}">
+      return `<button type="button" class="rate-row${active ? ' is-active' : ''}" data-code="${code}" data-family="${meta.family}" role="radio" aria-checked="${active}" tabindex="${active ? '0' : '-1'}" style="--bar-color:${meta.color}">
         <span class="rate-code">${code}</span>
         <span class="rate-main">
           <span class="rate-name">${meta.short}</span>
@@ -380,29 +408,82 @@
       $$('.rate-bar', list).forEach((bar) => { bar.style.width = `${bar.dataset.width}%`; });
     }));
 
-    $$('.rate-row', list).forEach((button) => {
-      button.addEventListener('click', () => {
-        state.selectedRate = button.dataset.code;
-        renderRates();
-        if (window.matchMedia('(max-width: 1000px)').matches) {
-          setTimeout(() => {
-            $('#rate-detail').scrollIntoView({ behavior: REDUCED.matches ? 'auto' : 'smooth', block: 'start' });
-          }, 30);
-        }
-      });
-    });
-
     renderRateDetail();
     updateRateBasisNote();
+  }
+
+  function selectRate(code, options = {}) {
+    if (!RATE_META[code]) return;
+    const changed = state.selectedRate !== code;
+    state.selectedRate = code;
+    const list = $('#rate-list');
+    const rows = $$('.rate-row', list);
+    rows.forEach((row) => {
+      const active = row.dataset.code === code;
+      row.classList.toggle('is-active', active);
+      row.setAttribute('aria-checked', String(active));
+      row.tabIndex = active ? 0 : -1;
+    });
+    if (changed) renderRateDetail();
+    if (options.focusRow) {
+      const activeRow = $(`.rate-row[data-code="${code}"]`, list);
+      if (activeRow) activeRow.focus({ preventScroll: true });
+    }
+    if (options.focusStep) {
+      const detail = $('#rate-detail');
+      const btn = $(`[data-rate-step="${options.focusStep}"]`, detail);
+      if (btn) btn.focus({ preventScroll: true });
+    }
+    if (options.scroll && isNarrow()) {
+      const detail = $('#rate-detail');
+      setTimeout(() => {
+        detail.scrollIntoView({ behavior: REDUCED.matches ? 'auto' : 'smooth', block: 'start' });
+        if (options.focusDetail) detail.focus({ preventScroll: true });
+      }, 30);
+    }
+  }
+
+  function setupRateEvents() {
+    const list = $('#rate-list');
+    if (!list) return;
+    list.addEventListener('click', (event) => {
+      const row = event.target.closest('.rate-row');
+      if (!row) return;
+      const keyboard = event.detail === 0;
+      selectRate(row.dataset.code, { scroll: true, focusDetail: keyboard });
+    });
+    list.addEventListener('keydown', (event) => {
+      const rows = $$('.rate-row', list);
+      handleRadioArrows(event, rows, (row) => selectRate(row.dataset.code, { focusRow: true }));
+    });
+    const detail = $('#rate-detail');
+    if (detail) {
+      detail.addEventListener('click', (event) => {
+        if (event.target.closest('[data-rate-back]')) {
+          const activeRow = $(`.rate-row[data-code="${state.selectedRate}"]`, list);
+          list.scrollIntoView({ behavior: REDUCED.matches ? 'auto' : 'smooth', block: 'start' });
+          if (activeRow) activeRow.focus({ preventScroll: true });
+          return;
+        }
+        const button = event.target.closest('[data-rate-step]');
+        if (!button) return;
+        const index = RATE_CODES.indexOf(state.selectedRate);
+        const step = Number(button.dataset.rateStep);
+        const next = RATE_CODES[(index + step + RATE_CODES.length) % RATE_CODES.length];
+        selectRate(next, { focusStep: step });
+      });
+    }
   }
 
   function updateRateBasisNote() {
     const note = $('#rate-basis-note');
     const month = monthShort(SUMMARY.ratesMonth);
+    const saRate = `${SUMMARY.latestLfsRate[1].toFixed(1)}%`;
+    const saMonth = monthShort(SUMMARY.lfsMonth);
     if (state.rateMode === 'avg12') {
-      note.textContent = `Trailing 12-month average to ${month}. R1–R8 are published without seasonal adjustment, so averaging the last 12 months compares like with like.`;
+      note.textContent = `Trailing 12-month average to ${month}. R1–R8 are published without seasonal adjustment, so averaging 12 months compares like with like. These values are unadjusted and differ from the scoreboard’s seasonally adjusted R4 of ${saRate} (${saMonth}).`;
     } else {
-      note.textContent = `Latest month: ${month} — raw and not seasonally adjusted. Seasonal swings can move one month by several tenths; switch to the 12-month average for trend.`;
+      note.textContent = `Latest month: ${month} — raw and not seasonally adjusted. Seasonal swings can move one month by several tenths; switch to the 12-month average for trend. The scoreboard’s R4 is ${saRate} (${saMonth}, seasonally adjusted).`;
     }
     $$('[data-rate-mode]').forEach((button) => {
       const active = button.dataset.rateMode === state.rateMode;
@@ -421,11 +502,22 @@
     const rel = relativeToR4(code, value, r4);
     const raw = DATA.rates.Canada[code];
     const sparkSeries = mode === 'avg12' ? rollingAvg(raw) : raw;
-    const period = mode === 'avg12' ? `12-month average to ${monthLong(asOf)}` : `Latest month · ${monthLong(asOf)} · raw`;
+    const period = mode === 'avg12'
+      ? `12-month average to ${monthLong(asOf)} · unadjusted`
+      : `Latest month · ${monthLong(asOf)} · raw, unadjusted`;
     const sparkLabel = mode === 'avg12' ? '12-month average' : 'Raw monthly';
+    const index = RATE_CODES.indexOf(code);
+    const prevCode = RATE_CODES[(index - 1 + RATE_CODES.length) % RATE_CODES.length];
+    const nextCode = RATE_CODES[(index + 1) % RATE_CODES.length];
 
     detail.dataset.family = meta.family;
+    detail.dataset.selectedRate = code;
     detail.innerHTML = `
+      <div class="detail-nav" aria-label="Browse rungs">
+        <button type="button" class="detail-nav-btn" data-rate-step="-1" aria-label="Previous rung, ${prevCode}">← ${prevCode}</button>
+        <button type="button" class="detail-nav-btn detail-nav-back" data-rate-back aria-label="Back to all rungs">All rungs</button>
+        <button type="button" class="detail-nav-btn" data-rate-step="1" aria-label="Next rung, ${nextCode}">${nextCode} →</button>
+      </div>
       <div class="detail-kicker">
         <span class="detail-code">${code}</span>
         <span class="detail-family">${meta.familyLabel}</span>
@@ -443,6 +535,8 @@
         ${sparkSvg(sparkSeries, meta.color, { width: 400, height: 110, padTop: 9, padBottom: 7, strokeWidth: 2.2, dotStroke: '#14201a', fillOpacity: 0.17, minRange: 0.3, preserve: 'xMidYMid meet' })}
         <div class="detail-spark-label"><span>${sparkLabel}</span><span>1997 – ${monthShort(last(raw)[0])}</span></div>
       </div>`;
+    const spokenPeriod = period.charAt(0).toLowerCase() + period.slice(1);
+    setStatus('rate-status', `${code}, ${meta.name}: ${value.toFixed(1)} percent, ${spokenPeriod}.`);
   }
 
   /* ───────────────────────── Ratio chart ───────────────────────── */
@@ -455,6 +549,7 @@
   }
 
   function tooltipPosition(tool, px, py, W, H) {
+    if (W < 620) { tool.style.transform = 'none'; return; }
     const tw = tool.offsetWidth;
     const th = tool.offsetHeight;
     let left = px + 16;
@@ -510,7 +605,7 @@
     const lastX = X(n - 1);
     const lastY = Y(lastD[1]);
 
-    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" tabindex="0"
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" tabindex="0" aria-describedby="chart-hint-ratio"
       aria-label="Line chart of unemployed people per open job in Canada from April 2015 to ${monthLong(lastD[0])}. It starts near 3, peaks above 4 in 2016, falls to a low of ${minD[1].toFixed(2)} in ${monthLong(minD[0])}, and is now ${lastD[1].toFixed(2)}. The line never goes below 1.0.">
       <defs>
         <pattern id="ratio-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -522,7 +617,7 @@
       <path d="${hatchArea}" fill="url(#ratio-hatch)" opacity="0.52"/>
       <line x1="${m.left}" y1="${baselineY.toFixed(1)}" x2="${W - m.right}" y2="${baselineY.toFixed(1)}" stroke="#7ed0b6" stroke-width="1.6" stroke-dasharray="6 5"/>
       <text x="${m.left + 4}" y="${(baselineY - 8).toFixed(1)}" class="chart-annotation" fill="#8fd6bf">${narrow ? 'Shortage line · 1.0' : 'Aggregate shortage line · 1.0'}</text>
-      <text x="${W - m.right - 6}" y="${(bottomY - 7).toFixed(1)}" text-anchor="end" class="chart-annotation" fill="#7ed0b6" opacity="0.72" style="font-size:9px;letter-spacing:.06em">${narrow ? 'SHORTAGE ZONE' : 'AGGREGATE SHORTAGE ZONE'}</text>
+      <text x="${W - m.right - 6}" y="${(bottomY - 8).toFixed(1)}" text-anchor="end" class="chart-annotation chart-zone-label" fill="#7ed0b6" opacity="0.86">${narrow ? 'SHORTAGE ZONE' : 'AGGREGATE SHORTAGE ZONE'}</text>
       ${xTicks}
       <path d="${linePath}" fill="none" stroke="#f08a68" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       <line x1="${minX.toFixed(1)}" y1="${(minY - 7).toFixed(1)}" x2="${minX.toFixed(1)}" y2="${(minY - 19).toFixed(1)}" stroke="#f08a68" stroke-width="1" opacity="0.7"/>
@@ -547,7 +642,7 @@
       cross.setAttribute('opacity', '0');
       activeDot.setAttribute('opacity', '0');
     }
-    function showAt(index) {
+    function showAt(index, announce = false) {
       current = clamp(index, 0, n - 1);
       const d = data[current];
       const px = X(current);
@@ -571,6 +666,9 @@
       tool.style.left = '0px';
       tool.style.top = '0px';
       tooltipPosition(tool, px, py, W, H);
+      if (announce) {
+        setStatus('ratio-status', `${monthLong(d[0])}: ${d[1].toFixed(2)} unemployed people per open job. ${fmtInt(d[2])} unemployed, ${fmtInt(d[3])} open jobs. Official rate ${urate}, vacancy rate ${vrate}.`);
+      }
     }
 
     svg.addEventListener('pointermove', (event) => {
@@ -586,17 +684,23 @@
     svg.addEventListener('pointerleave', (event) => {
       if (event.pointerType !== 'touch') hide();
     });
-    svg.addEventListener('focus', () => showAt(current));
-    svg.addEventListener('blur', hide);
+    svg.addEventListener('focus', () => showAt(current, true));
+    svg.addEventListener('blur', () => { hide(); setStatus('ratio-status', ''); });
     svg.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { hide(); return; }
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
       if (event.key === 'ArrowLeft') current = Math.max(0, current - 1);
       if (event.key === 'ArrowRight') current = Math.min(n - 1, current + 1);
       if (event.key === 'Home') current = 0;
       if (event.key === 'End') current = n - 1;
-      showAt(current);
+      showAt(current, true);
     });
+    if (host._outsideAbort) host._outsideAbort.abort();
+    host._outsideAbort = new AbortController();
+    document.addEventListener('pointerdown', (event) => {
+      if (!host.contains(event.target) && !tool.hidden) hide();
+    }, { signal: host._outsideAbort.signal });
   }
 
   function renderRatioTable() {
@@ -623,7 +727,8 @@
       </tr>`;
     }).join('');
     host.innerHTML = `<table>
-      <thead><tr><th>Year</th><th>Avg ratio</th><th>Low</th><th>High</th><th>Avg unemployed</th><th>Avg open jobs</th></tr></thead>
+      <caption class="sr-only">Yearly average, low and high unemployed people per open job in Canada</caption>
+      <thead><tr><th scope="col">Year</th><th scope="col">Avg ratio</th><th scope="col">Low</th><th scope="col">High</th><th scope="col">Avg unemployed</th><th scope="col">Avg open jobs</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
   }
@@ -647,7 +752,7 @@
     const W = Math.max(290, Math.round(host.clientWidth || 760));
     const narrow = W < 620;
     const H = narrow ? 320 : 404;
-    const m = { top: 24, right: narrow ? 46 : 76, bottom: 34, left: narrow ? 34 : 42 };
+    const m = { top: 24, right: narrow ? 64 : 78, bottom: 34, left: narrow ? 38 : 44 };
     const innerW = W - m.left - m.right;
     const innerH = H - m.top - m.bottom;
     const n = pts.length;
@@ -683,12 +788,12 @@
       { key: 'r1', short: 'R1', color: '#b97f17', y: Y(end.r1), value: end.r1 },
     ].map((item) => `
       <line x1="${(xEnd + 1).toFixed(1)}" y1="${item.y.toFixed(1)}" x2="${(labelX - 2).toFixed(1)}" y2="${item.y.toFixed(1)}" stroke="${item.color}" stroke-width="2.5" stroke-linecap="round"/>
-      <text x="${labelX.toFixed(1)}" y="${(item.y + 3.4).toFixed(1)}" class="chart-annotation" style="font-weight:600;fill:${item.color}">${narrow ? '' : `${item.short} `}${item.value.toFixed(1)}%</text>`).join('');
+      <text x="${labelX.toFixed(1)}" y="${(item.y + 3.4).toFixed(1)}" class="chart-annotation" style="font-weight:600;fill:${item.color}">${item.short} ${item.value.toFixed(1)}%</text>`).join('');
 
     const gap = end.r8 - end.r4;
-    const gapAnnotation = narrow ? '' : `<text x="${(xEnd - 9).toFixed(1)}" y="${(Y(end.r4) + 28).toFixed(1)}" text-anchor="end" class="chart-annotation annotation-halo" style="fill:#b73a1c;font-weight:600">R8 − R4 = +${gap.toFixed(1)} pts</text>`;
+    const gapAnnotation = narrow ? '' : `<text x="${(m.left + 8).toFixed(1)}" y="${(m.top + 15).toFixed(1)}" class="chart-annotation annotation-halo" style="fill:var(--red-deep);font-weight:600">R8 − R4 = +${gap.toFixed(1)} pts</text>`;
 
-    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" tabindex="0"
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" tabindex="0" aria-describedby="chart-hint-history"
       aria-label="Line chart of 12-month average unemployment rates in Canada from 1998 to ${monthShort(end.date)}. R8 broadest is ${end.r8.toFixed(1)} percent, R4 official is ${end.r4.toFixed(1)} percent, and R1 long-term is ${end.r1.toFixed(1)} percent.">
       ${grid}
       ${xTicks}
@@ -716,7 +821,7 @@
       cross.setAttribute('opacity', '0');
       Object.values(dots).forEach((dot) => dot.setAttribute('opacity', '0'));
     }
-    function showAt(index) {
+    function showAt(index, announce = false) {
       current = clamp(index, 0, n - 1);
       const p = pts[current];
       const px = X(current);
@@ -738,6 +843,9 @@
       tool.style.left = '0px';
       tool.style.top = '0px';
       tooltipPosition(tool, px, Y(p.r8), W, H);
+      if (announce) {
+        setStatus('history-status', `${monthLong(p.date)}, 12-month average: R8 ${p.r8.toFixed(1)} percent, R4 ${p.r4.toFixed(1)} percent, R1 ${p.r1.toFixed(1)} percent, gap ${(p.r8 - p.r4).toFixed(1)} points.`);
+      }
     }
 
     svg.addEventListener('pointermove', (event) => {
@@ -751,17 +859,23 @@
     svg.addEventListener('pointerleave', (event) => {
       if (event.pointerType !== 'touch') hide();
     });
-    svg.addEventListener('focus', () => showAt(current));
-    svg.addEventListener('blur', hide);
+    svg.addEventListener('focus', () => showAt(current, true));
+    svg.addEventListener('blur', () => { hide(); setStatus('history-status', ''); });
     svg.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { hide(); return; }
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
       if (event.key === 'ArrowLeft') current = Math.max(0, current - 1);
       if (event.key === 'ArrowRight') current = Math.min(n - 1, current + 1);
       if (event.key === 'Home') current = 0;
       if (event.key === 'End') current = n - 1;
-      showAt(current);
+      showAt(current, true);
     });
+    if (host._outsideAbort) host._outsideAbort.abort();
+    host._outsideAbort = new AbortController();
+    document.addEventListener('pointerdown', (event) => {
+      if (!host.contains(event.target) && !tool.hidden) hide();
+    }, { signal: host._outsideAbort.signal });
   }
 
   function renderHistoryTable() {
@@ -789,7 +903,8 @@
       return `<tr><td>${label}</td><td>${avg8.toFixed(1)}%</td><td>${avg4.toFixed(1)}%</td><td>${avg1.toFixed(1)}%</td><td>+${(avg8 - avg4).toFixed(1)}</td></tr>`;
     }).join('');
     host.innerHTML = `<table>
-      <thead><tr><th>Year</th><th>R8 · broadest</th><th>R4 · official</th><th>R1 · long-term</th><th>Gap R8−R4</th></tr></thead>
+      <caption class="sr-only">Yearly average R8, R4 and R1 unemployment rates in Canada</caption>
+      <thead><tr><th scope="col">Year</th><th scope="col">R8 · broadest</th><th scope="col">R4 · official</th><th scope="col">R1 · long-term</th><th scope="col">Gap R8−R4</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
   }
@@ -798,9 +913,15 @@
 
   const PROVINCE_MAX = 4.6;
 
+  function provinceOrder() {
+    return ['Canada', ...SUMMARY.provinces.map((p) => p.geo)];
+  }
+
   function renderProvinceList() {
     const host = $('#province-list');
     if (!host) return;
+    host.setAttribute('role', 'radiogroup');
+    host.setAttribute('aria-label', 'Provinces ranked by unemployed people per open job');
     const canada = { geo: 'Canada', ratio: last(DATA.ratio.Canada)[1] };
     const provinces = SUMMARY.provinces
       .map((p) => ({ geo: p.geo, ratio: p.point[1] }))
@@ -809,7 +930,7 @@
     host.innerHTML = rows.map((row) => {
       const active = row.geo === state.selectedProvince;
       const width = clamp((row.ratio / PROVINCE_MAX) * 100, 0, 100);
-      return `<button type="button" class="prov-row${active ? ' is-active' : ''}" data-geo="${escapeHtml(row.geo)}" aria-pressed="${active}">
+      return `<button type="button" class="prov-row${active ? ' is-active' : ''}" data-geo="${escapeHtml(row.geo)}" role="radio" aria-checked="${active}" tabindex="${active ? '0' : '-1'}">
         <span class="prov-row-name">${escapeHtml(row.geo)}</span>
         <span class="prov-track">
           <span class="prov-bar" style="width:${width.toFixed(1)}%"></span>
@@ -834,10 +955,9 @@
     values.forEach((v, i) => { line += `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)} ${y(v).toFixed(1)} `; });
     const area = `${line}L${x(values.length - 1).toFixed(1)} ${h - padBottom} L${x(0).toFixed(1)} ${h - padBottom} Z`;
     const base = y(1);
-    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Unemployed people per open job in this province, 2015 to ${monthShort(last(series)[0])}" focusable="false">
+    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Unemployed people per open job in this province, 2015 to ${monthShort(last(series)[0])}. Dashed line marks 1.0." focusable="false">
       <path d="${area}" fill="${hexToRgba(color, 0.16)}"/>
       <line x1="${padX}" y1="${base.toFixed(1)}" x2="${w - padX}" y2="${base.toFixed(1)}" stroke="rgba(247,242,231,0.46)" stroke-width="1" stroke-dasharray="4 4"/>
-      <text x="${w - padX}" y="${(base - 4).toFixed(1)}" text-anchor="end" fill="#b8d0c4" style="font-family:var(--mono);font-size:8px;letter-spacing:.04em">shortage line 1.0</text>
       <path d="${line}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       <circle cx="${x(values.length - 1).toFixed(1)}" cy="${y(values[values.length - 1]).toFixed(1)}" r="3.4" fill="${color}" stroke="#0e4b3a" stroke-width="2"/>
     </svg>`;
@@ -874,7 +994,18 @@
     }
 
     const belowText = below === 0 ? 'none' : `${below} month${below === 1 ? '' : 's'}`;
+    const order = provinceOrder();
+    const index = Math.max(0, order.indexOf(geo));
+    const prevGeo = order[(index - 1 + order.length) % order.length];
+    const nextGeo = order[(index + 1) % order.length];
+
+    host.dataset.selectedProvince = geo;
     host.innerHTML = `
+      <div class="detail-nav" aria-label="Browse provinces">
+        <button type="button" class="detail-nav-btn" data-prov-step="-1" aria-label="Previous: ${escapeHtml(prevGeo)}">← Previous</button>
+        <button type="button" class="detail-nav-btn detail-nav-back" data-prov-back aria-label="Back to all provinces">All provinces</button>
+        <button type="button" class="detail-nav-btn" data-prov-step="1" aria-label="Next: ${escapeHtml(nextGeo)}">Next →</button>
+      </div>
       <div class="prov-kicker">
         <span>${isCanada ? 'Canada · national benchmark' : 'Province · selected'}</span>
         <span class="tag">${monthShort(latest[0])}</span>
@@ -888,7 +1019,7 @@
       <div class="prov-stats">
         <div class="prov-stat">
           <span class="prov-stat-value">${r4[1].toFixed(1)}%</span>
-          <span class="prov-stat-label">R4 official · ${monthShort(r4[0])}<br>seasonally adjusted</span>
+          <span class="prov-stat-label">R4 official<br>${monthShort(r4[0])} · seasonally adjusted</span>
         </div>
         <div class="prov-stat">
           <span class="prov-stat-value">${r8avg.value.toFixed(1)}%</span>
@@ -896,36 +1027,79 @@
         </div>
         <div class="prov-stat">
           <span class="prov-stat-value">${jv[1].toFixed(1)}%</span>
-          <span class="prov-stat-label">Job vacancy rate<br>${monthShort(jv[0])} · SA</span>
+          <span class="prov-stat-label">Vacancy rate<br>${monthShort(jv[0])} · SA</span>
         </div>
       </div>
       <div class="prov-spark">
         ${provinceSparkSvg(series, '#f08a68')}
-        <div class="prov-spark-label"><span>Unemployed people per open job</span><span>2015 – ${monthShort(latest[0])}</span></div>
+        <div class="prov-spark-label"><span>Unemployed per open job</span><span>2015 – ${monthShort(latest[0])} · dashed = 1.0</span></div>
       </div>
       <p class="prov-record">
         Lowest since 2015: <strong>${low[1].toFixed(2)}</strong> (${monthShort(low[0])}) · Months below 1.0: <strong>${belowText}</strong> · R8 latest month: <strong>${r8latest[1].toFixed(1)}%</strong>
       </p>`;
+    setStatus('province-status', `${isCanada ? 'Canada' : geo}: ${latest[1].toFixed(2)} unemployed people per open job, ${monthShort(latest[0])}. Official rate ${r4[1].toFixed(1)} percent, R8 12-month average ${r8avg.value.toFixed(1)} percent, vacancy rate ${jv[1].toFixed(1)} percent.`);
+  }
+
+  function selectProvince(geo, options = {}) {
+    if (!DATA.ratio[geo]) return;
+    const changed = state.selectedProvince !== geo;
+    state.selectedProvince = geo;
+    const list = $('#province-list');
+    const rows = $$('.prov-row', list);
+    rows.forEach((row) => {
+      const active = row.dataset.geo === geo;
+      row.classList.toggle('is-active', active);
+      row.setAttribute('aria-checked', String(active));
+      row.tabIndex = active ? 0 : -1;
+    });
+    if (changed) renderProvinceDetail();
+    if (options.focusStep) {
+      const btn = $(`[data-prov-step="${options.focusStep}"]`, $('#province-detail'));
+      if (btn) btn.focus({ preventScroll: true });
+    }
+    if (options.scroll && isNarrow()) {
+      const detail = $('#province-detail');
+      setTimeout(() => {
+        detail.scrollIntoView({ behavior: REDUCED.matches ? 'auto' : 'smooth', block: 'start' });
+        if (options.focusDetail) detail.focus({ preventScroll: true });
+      }, 30);
+    }
   }
 
   function setupProvinceEvents() {
     const list = $('#province-list');
+    if (!list) return;
     list.addEventListener('click', (event) => {
       const row = event.target.closest('.prov-row');
       if (!row) return;
-      state.selectedProvince = row.dataset.geo;
-      $$('.prov-row', list).forEach((button) => {
-        const active = button.dataset.geo === state.selectedProvince;
-        button.classList.toggle('is-active', active);
-        button.setAttribute('aria-pressed', String(active));
-      });
-      renderProvinceDetail();
-      if (window.matchMedia('(max-width: 1000px)').matches) {
-        setTimeout(() => {
-          $('#province-detail').scrollIntoView({ behavior: REDUCED.matches ? 'auto' : 'smooth', block: 'start' });
-        }, 30);
-      }
+      const keyboard = event.detail === 0;
+      selectProvince(row.dataset.geo, { scroll: true, focusDetail: keyboard });
     });
+    list.addEventListener('keydown', (event) => {
+      const rows = $$('.prov-row', list);
+      handleRadioArrows(event, rows, (row) => {
+        selectProvince(row.dataset.geo);
+        row.focus({ preventScroll: true });
+      });
+    });
+    const detail = $('#province-detail');
+    if (detail) {
+      detail.addEventListener('click', (event) => {
+        if (event.target.closest('[data-prov-back]')) {
+          const activeRow = $$('.prov-row', list).find((row) => row.dataset.geo === state.selectedProvince);
+          list.scrollIntoView({ behavior: REDUCED.matches ? 'auto' : 'smooth', block: 'start' });
+          if (activeRow) activeRow.focus({ preventScroll: true });
+          return;
+        }
+        const button = event.target.closest('[data-prov-step]');
+        if (!button) return;
+        const order = provinceOrder();
+        const index = Math.max(0, order.indexOf(state.selectedProvince));
+        const step = Number(button.dataset.provStep);
+        const next = order[(index + step + order.length) % order.length];
+        selectProvince(next, { focusStep: step });
+      });
+    }
   }
 
   /* ───────────────────────── Industries ───────────────────────── */
@@ -938,33 +1112,94 @@
     return industry.replace(/\s*\[[^\]]+\]$/, '');
   }
 
+  function renderSectorReadout() {
+    const host = $('#sector-readout');
+    if (!host) return;
+    const sectors = DATA.sectors.industries;
+    const totalRate = DATA.sectors.total.vacancy_rate;
+    const sector = sectors.find((item) => sectorCode(item.industry) === state.selectedSector) || sectors[0];
+    if (!sector) return;
+    const rate = sector.vacancy_rate;
+    const delta = rate - totalRate;
+    const roundedDelta = Math.round(delta * 10) / 10;
+    const deltaText = Math.abs(roundedDelta) < 0.05
+      ? '0.0 pts'
+      : `${roundedDelta > 0 ? '+' : '−'}${Math.abs(roundedDelta).toFixed(1)} pts`;
+    host.innerHTML = `
+      <div class="sector-readout-head">
+        <span class="callout-kicker">Selected industry</span>
+        <strong>${escapeHtml(sectorFullName(sector.industry))}</strong>
+      </div>
+      <div class="sector-readout-grid">
+        <span><small>Vacancy rate</small><strong>${rate.toFixed(1)}%</strong></span>
+        <span><small>Open jobs</small><strong>${fmtInt(sector.vacancies || 0)}</strong></span>
+        <span><small>Offered wage</small><strong>${fmtWage(sector.wage)}</strong></span>
+        <span><small>vs. ${totalRate.toFixed(1)}% all-industries</small><strong>${deltaText}</strong></span>
+      </div>`;
+  }
+
+  function selectSector(code, options = {}) {
+    const sectors = DATA.sectors.industries;
+    if (!sectors.some((item) => sectorCode(item.industry) === code)) return;
+    state.selectedSector = code;
+    const listHost = $('#sector-list');
+    const rows = $$('.sector-row', listHost);
+    rows.forEach((row) => {
+      const active = row.dataset.code === code;
+      row.classList.toggle('is-selected', active);
+      row.setAttribute('aria-checked', String(active));
+      row.tabIndex = active ? 0 : -1;
+      if (active && options.focus) row.focus({ preventScroll: true });
+    });
+    renderSectorReadout();
+  }
+
+  function setupSectorEvents() {
+    const list = $('#sector-list');
+    if (!list) return;
+    list.addEventListener('click', (event) => {
+      const row = event.target.closest('.sector-row');
+      if (!row) return;
+      selectSector(row.dataset.code);
+    });
+    list.addEventListener('keydown', (event) => {
+      const rows = $$('.sector-row', list);
+      handleRadioArrows(event, rows, (row) => selectSector(row.dataset.code, { focus: true }));
+    });
+  }
+
   function renderSectors() {
     const listHost = $('#sector-list');
     const aside = $('#industry-aside');
     if (!listHost || !aside) return;
+    listHost.setAttribute('role', 'radiogroup');
+    listHost.setAttribute('aria-label', 'Job vacancy rate by industry, highest to lowest');
     const sectors = DATA.sectors.industries;
     const total = DATA.sectors.total;
     const totalRate = total.vacancy_rate;
     const maxScale = 6;
     const lineLeft = `${((totalRate / maxScale) * 100).toFixed(2)}%`;
+    if (!state.selectedSector || !sectors.some((item) => sectorCode(item.industry) === state.selectedSector)) {
+      state.selectedSector = sectorCode(sectors[0].industry);
+    }
 
     listHost.innerHTML = sectors.map((sector) => {
       const code = sectorCode(sector.industry);
       const shortName = SECTOR_SHORT[code] || sectorFullName(sector.industry);
-      const fullName = sectorFullName(sector.industry);
       const rate = sector.vacancy_rate;
       const above = rate > totalRate;
+      const active = code === state.selectedSector;
       const width = clamp((rate / maxScale) * 100, 0, 100);
-      const details = `${fullName} · ${rate.toFixed(1)}% vacancy rate · ${fmtInt(sector.vacancies || 0)} open jobs · offered wage ${fmtWage(sector.wage)}`;
-      return `<div class="sector-row${above ? ' is-above' : ''}" title="${escapeHtml(details)}">
+      return `<button type="button" class="sector-row${above ? ' is-above' : ''}${active ? ' is-selected' : ''}" data-code="${escapeHtml(code)}" role="radio" aria-checked="${active}" tabindex="${active ? '0' : '-1'}">
         <span class="sector-name">${escapeHtml(shortName)}</span>
         <span class="sector-track">
           <span class="sector-bar" style="width:${width.toFixed(1)}%"></span>
           <span class="sector-line" style="left:${lineLeft}"></span>
         </span>
         <span class="sector-value">${rate.toFixed(1)}%</span>
-      </div>`;
+      </button>`;
     }).join('');
+    renderSectorReadout();
 
     const top = sectors[0];
     const most = sectors.reduce((best, sector) => ((sector.vacancies || 0) > (best.vacancies || 0) ? sector : best), sectors[0]);
@@ -1007,9 +1242,8 @@
       'Canada’s labour market, in three numbers:',
       `• ${ratio.toFixed(2)} unemployed people per open job (${monthLong(ratioDate)}, seasonally adjusted; ${fmtInt(people)} unemployed, ${fmtInt(jobs)} open jobs).`,
       `• Official unemployment (R4): ${s.latestLfsRate[1].toFixed(1)}% (${monthShort(s.lfsMonth)}, seasonally adjusted).`,
-      `• Broadest measure (R8): ${r8.toFixed(1)}% (12-month average to ${monthShort(s.ratesMonth)}; latest month ${s.rateLatest.R8[1].toFixed(1)}%).`,
-      `• R4 12-month average: ${r4.toFixed(1)}%. A real aggregate shortage would put the ratio below 1.0; it has never happened nationally since April 2015.`,
-      '• There is no R9. Statistics Canada’s supplementary unemployment rates run R1 to R8.',
+      `• Broadest measure (R8): ${r8.toFixed(1)}% (unadjusted 12-month average to ${monthShort(s.ratesMonth)}; latest month ${s.rateLatest.R8[1].toFixed(1)}%).`,
+      `• R4 12-month average: ${r4.toFixed(1)}% (unadjusted). A real aggregate shortage would put the ratio below 1.0; it has never happened nationally since April 2015.`,
       'Source: Statistics Canada tables 14-10-0077-01, 14-10-0287-01 and 14-10-0432-01.',
     ].join('\n');
   }
@@ -1033,23 +1267,42 @@
     return ok;
   }
 
+  function showReceiptDialog(text) {
+    const dialog = $('#receipt-dialog');
+    const area = $('#receipt-text');
+    if (!dialog || !area || typeof dialog.showModal !== 'function') return;
+    area.value = text;
+    dialog.showModal();
+    area.focus();
+    area.select();
+  }
+
   function setupCopy() {
+    const dialog = $('#receipt-dialog');
+    const close = $('#receipt-dialog-close');
+    if (dialog && close) {
+      close.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    }
     const buttons = [$('#copy-receipt'), $('#copy-receipt-bottom')].filter(Boolean);
     buttons.forEach((button) => {
       if (button.id === 'copy-receipt') button.dataset.original = button.textContent;
       else button.dataset.original = button.innerHTML;
       button.addEventListener('click', async () => {
+        const receipt = receiptText();
         let ok = false;
-        try { ok = await copyText(receiptText()); } catch (_) { ok = false; }
+        try { ok = await copyText(receipt); } catch (_) { ok = false; }
         window.clearTimeout(Number(button.dataset.timer || 0));
         if (button.id === 'copy-receipt') {
-          button.textContent = ok ? 'Copied ✓' : 'Could not copy — select the page text';
+          button.textContent = ok ? 'Copied ✓' : 'Could not copy — try again';
         } else {
           button.innerHTML = ok
             ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.5"/></svg> Copied to clipboard'
-            : 'Could not copy';
+            : 'Could not copy — try again';
         }
+        setStatus('copy-status', ok ? 'Receipt copied to the clipboard.' : 'Could not copy. The receipt text is open so you can copy it manually.');
         button.classList.toggle('is-copied', ok);
+        if (!ok) showReceiptDialog(receipt);
         button.dataset.timer = String(window.setTimeout(() => {
           button.innerHTML = button.dataset.original;
           button.classList.remove('is-copied');
@@ -1078,6 +1331,7 @@
     setupBindings();
     renderScoreSparks();
     setupModeButtons();
+    setupRateEvents();
     renderRates();
     renderRatioChart();
     renderRatioTable();
@@ -1086,6 +1340,7 @@
     renderProvinceList();
     setupProvinceEvents();
     renderProvinceDetail();
+    setupSectorEvents();
     renderSectors();
     setupCopy();
 
@@ -1099,19 +1354,91 @@
     });
   }
 
+  function setupNav() {
+    const header = $('#site-header');
+    const toggle = $('#nav-toggle');
+    const panel = $('#mobile-nav');
+    if (!header || !toggle || !panel) return;
+    const setOpen = (open) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close section menu' : 'Open section menu');
+      panel.hidden = !open;
+    };
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    panel.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); }
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!panel.hidden && !header.contains(event.target)) setOpen(false);
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 1000 && !panel.hidden) setOpen(false);
+    });
+
+    const sectionIds = ['ladder', 'ratio', 'provinces', 'long-view', 'industries', 'claim-test', 'method'];
+    const links = $$('.nav a[href^="#"], .mobile-nav a[href^="#"]');
+    const status = $('.header-status');
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      let activeId = '';
+      sectionIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 190) activeId = id;
+      });
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) activeId = 'method';
+      links.forEach((link) => {
+        if (link.getAttribute('href') === `#${activeId}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+      if (status) {
+        if (activeId === 'method') status.setAttribute('aria-current', 'location');
+        else status.removeAttribute('aria-current');
+      }
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+
+  let loading = false;
+
   async function boot() {
+    if (loading) return;
+    loading = true;
+    const alert = $('#data-error');
     try {
       const response = await fetch('./data/labour.json', { cache: 'no-store' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
+      if (alert) alert.hidden = true;
       init(data);
     } catch (error) {
       console.error('The Shortage Check: could not load labour.json', error);
-      const alert = $('#data-error');
       if (alert) alert.hidden = false;
+    } finally {
+      loading = false;
     }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  function start() {
+    setupNav();
+    const retry = $('#data-retry');
+    if (retry) retry.addEventListener('click', () => {
+      const alert = $('#data-error');
+      if (alert) alert.hidden = true;
+      boot();
+    });
+    boot();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
