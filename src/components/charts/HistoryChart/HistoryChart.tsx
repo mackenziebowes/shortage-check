@@ -9,10 +9,18 @@ import { LiveStatus } from "@/components/ui/LiveStatus";
 import {
   type HistoryPoint,
   type HistoryRow,
+  historyAriaLabel,
+  historyEndLabels,
+  historyEndPoint,
+  historyGapLabel,
+  historyMaxY,
+  historyStatus,
+  historyTooltipModel,
   nearestIndex,
+  stepIndexForKey,
   tooltipPosition,
 } from "@/lib/charts";
-import { formatDateLabel, monthLong, monthShort, pct1 } from "@/lib/format";
+import { monthLong, pct1 } from "@/lib/format";
 
 export interface HistoryChartProps {
   points: HistoryPoint[];
@@ -67,8 +75,7 @@ export function HistoryChart({ points, rows }: HistoryChartProps) {
   const innerW = W - m.left - m.right;
   const innerH = H - m.top - m.bottom;
   const n = points.length;
-  const maxR8 = Math.max(...points.map((point) => point.r8), 0);
-  const maxY = Math.ceil((maxR8 * 1.04) / 2) * 2;
+  const maxY = historyMaxY(points);
   const xScale = (index: number) =>
     m.left + (index / Math.max(1, n - 1)) * innerW;
   const yScale = (value: number) => m.top + innerH - (value / maxY) * innerH;
@@ -132,16 +139,12 @@ export function HistoryChart({ points, rows }: HistoryChartProps) {
     );
   });
 
-  const end = points[n - 1] ?? { date: "", r1: 0, r4: 0, r8: 0 };
+  const end = historyEndPoint(points);
   const xEnd = xScale(n - 1);
   const labelX = xEnd + 9;
-  const endLabels = [
-    { key: "r8" as const, short: "R8", color: "#df4f2b", value: end.r8 },
-    { key: "r4" as const, short: "R4", color: "#16705a", value: end.r4 },
-    { key: "r1" as const, short: "R1", color: "#b97f17", value: end.r1 },
-  ];
-  const gap = end.r8 - end.r4;
+  const endLabels = historyEndLabels(end);
   const activePoint = active !== null ? points[active] : null;
+  const tooltip = activePoint ? historyTooltipModel(activePoint) : null;
 
   useEffect(() => {
     if (active === null || narrow) return;
@@ -168,21 +171,14 @@ export function HistoryChart({ points, rows }: HistoryChartProps) {
       setActive(null);
       return;
     }
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const next = stepIndexForKey(event.key, active ?? n - 1, n);
+    if (next === null) return;
     event.preventDefault();
-    const current = active ?? n - 1;
-    let next = current;
-    if (event.key === "ArrowLeft") next = Math.max(0, current - 1);
-    if (event.key === "ArrowRight") next = Math.min(n - 1, current + 1);
-    if (event.key === "Home") next = 0;
-    if (event.key === "End") next = n - 1;
     setActive(next);
   }
 
-  const status = activePoint
-    ? `${monthLong(activePoint.date)}, 12-month average: R8 ${activePoint.r8.toFixed(1)} percent, R4 ${activePoint.r4.toFixed(1)} percent, R1 ${activePoint.r1.toFixed(1)} percent, gap ${(activePoint.r8 - activePoint.r4).toFixed(1)} points.`
-    : "";
-  const ariaLabel = `Line chart of 12-month average unemployment rates in Canada from 1998 to ${monthShort(end.date)}. R8 broadest is ${end.r8.toFixed(1)} percent, R4 official is ${end.r4.toFixed(1)} percent, and R1 long-term is ${end.r1.toFixed(1)} percent.`;
+  const status = historyStatus(activePoint);
+  const ariaLabel = historyAriaLabel(points);
 
   return (
     <figure className="chart-card" id="history-figure">
@@ -272,7 +268,7 @@ export function HistoryChart({ points, rows }: HistoryChartProps) {
                 style={{ fontWeight: 600, fill: item.color }}
               >
                 {narrow ? "" : `${item.short} `}
-                {item.value.toFixed(1)}%
+                {item.valueLabel}
               </text>
             </g>
           ))}
@@ -283,7 +279,7 @@ export function HistoryChart({ points, rows }: HistoryChartProps) {
               className="chart-annotation annotation-halo"
               style={{ fill: "var(--red-deep)", fontWeight: 600 }}
             >
-              R8 − R4 = +{gap.toFixed(1)} pts
+              R8 − R4 = {historyGapLabel(end)}
             </text>
           )}
           <line
@@ -315,7 +311,7 @@ export function HistoryChart({ points, rows }: HistoryChartProps) {
             />
           ))}
         </svg>
-        {activePoint ? (
+        {activePoint && tooltip ? (
           <div
             className="chart-tooltip"
             id="history-tooltip"
@@ -329,25 +325,23 @@ export function HistoryChart({ points, rows }: HistoryChartProps) {
             }
           >
             <div className="tt-month">
-              {monthLong(activePoint.date)} · 12-month average
+              {tooltip.monthLong} · 12-month average
             </div>
             <div className="tt-row">
               <span>R8 · broadest</span>
-              <strong className="tt-red">{pct1(activePoint.r8)}</strong>
+              <strong className="tt-red">{tooltip.r8Label}</strong>
             </div>
             <div className="tt-row">
               <span>R4 · official</span>
-              <strong className="tt-green">{pct1(activePoint.r4)}</strong>
+              <strong className="tt-green">{tooltip.r4Label}</strong>
             </div>
             <div className="tt-row">
               <span>R1 · long-term</span>
-              <strong className="tt-gold">{pct1(activePoint.r1)}</strong>
+              <strong className="tt-gold">{tooltip.r1Label}</strong>
             </div>
             <div className="tt-row">
               <span>Gap (R8 − R4)</span>
-              <strong>
-                +{(activePoint.r8 - activePoint.r4).toFixed(1)} pts
-              </strong>
+              <strong>{tooltip.gapLabel}</strong>
             </div>
           </div>
         ) : null}

@@ -1,4 +1,5 @@
-import { formatInt, monthShort, pct1, pct2, rangeLabel } from "@/lib/format";
+import { formatInt, pct1, pct2 } from "@/lib/format";
+import { buildWhyR5Model } from "@/lib/questions";
 import type { QuestionsData } from "@/lib/types";
 
 const ROWS = [
@@ -12,11 +13,7 @@ const ROWS = [
 export function WhyR5Block({ data }: { data: QuestionsData }) {
   const why = data.why_r5_moves;
   if (!why) return null;
-  const rates = why.rates_latest;
-  const max = Math.max(...ROWS.map((row) => rates[row.code]), 1);
-  const scaleMax = max * 1.12;
-  const month = monthShort(why.month);
-  const window = rangeLabel(why.window_start, why.window_end);
+  const model = buildWhyR5Model(why);
 
   return (
     <div className="q-block" id="q-why-r5">
@@ -37,31 +34,28 @@ export function WhyR5Block({ data }: { data: QuestionsData }) {
         <div className="q-card q-bars-card">
           <div className="q-card-head">
             <span>Published rates, Canada, 15+</span>
-            <span>{month} · unadjusted</span>
+            <span>{model.monthShort} · unadjusted</span>
           </div>
           <div
             className="q-bars q-bars--ladder"
             id="q-why-bars"
             role="img"
-            aria-label={`Published unemployment ladder for ${month}: R4 official ${rates.R4.toFixed(1)} percent, R5 plus discouraged ${rates.R5.toFixed(1)} percent, R6 plus waiting group ${rates.R6.toFixed(1)} percent, R7 plus involuntary part-time ${rates.R7.toFixed(1)} percent, R8 broadest ${rates.R8.toFixed(1)} percent.`}
+            aria-label={model.ariaLabel}
           >
             {ROWS.map((row) => {
-              const value = rates[row.code];
-              const delta = value - rates.R4;
-              const note =
-                row.code === "R4" ? "R4 base" : `+${delta.toFixed(1)} pts`;
-              const width = Math.max(3, (value / scaleMax) * 100).toFixed(1);
+              const bar = model.bars[row.code];
               return (
                 <div className="q-bar-row" key={row.code}>
                   <span className="q-bar-label">{row.label}</span>
                   <span className="q-bar-track" aria-hidden="true">
                     <span
                       className={`q-bar-fill ${row.fill}`}
-                      style={{ width: `${width}%` }}
+                      style={{ width: `${bar.widthPct}%` }}
                     />
                   </span>
                   <span className="q-bar-value">
-                    {value.toFixed(1)}%<small>{note}</small>
+                    {bar.valueLabel}
+                    <small>{bar.note}</small>
                   </span>
                 </div>
               );
@@ -71,9 +65,10 @@ export function WhyR5Block({ data }: { data: QuestionsData }) {
             Each measure adds to R4: R5 = discouraged searchers; R6 = waiting
             group; R7 = involuntary part-timers (in full-time equivalents); R8 =
             all three combined (discouraged + waiting + FTE portion of
-            involuntary part-time). Trailing 12-month averages ({window}): R4{" "}
-            {pct1(why.rates_avg12.R4)}, R8 {pct1(why.rates_avg12.R8)}. Latest
-            month values above are unadjusted.
+            involuntary part-time). Trailing 12-month averages (
+            {model.windowLabel}): R4 {pct1(why.rates_avg12.R4)}, R8{" "}
+            {pct1(why.rates_avg12.R8)}. Latest month values above are
+            unadjusted.
           </p>
         </div>
         <div className="q-why-aside">
@@ -96,12 +91,12 @@ export function WhyR5Block({ data }: { data: QuestionsData }) {
           <div className="q-callout q-callout--plain">
             <p>
               About <strong>{formatInt(why.involuntary_part_time)}</strong>{" "}
-              part-timers wanted full-time work (involuntary part-time, {month}
-              ). Counted in full-time equivalents, that is what lifts R7 and R8
-              far above R4 and R5. Many other people outside the labour force
-              wanted work but cited school, illness or disability, personal or
-              family responsibilities, or were awaiting recall or reply — none
-              of those reasons enter R5.
+              part-timers wanted full-time work (involuntary part-time,{" "}
+              {model.monthShort}). Counted in full-time equivalents, that is
+              what lifts R7 and R8 far above R4 and R5. Many other people
+              outside the labour force wanted work but cited school, illness or
+              disability, personal or family responsibilities, or were awaiting
+              recall or reply — none of those reasons enter R5.
             </p>
           </div>
           <p className="q-small">

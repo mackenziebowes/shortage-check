@@ -185,8 +185,63 @@ describe("site model", () => {
 
   it("parses sector codes and names", () => {
     expect(sectorCode("Construction [23]")).toBe("23");
+    expect(sectorCode("Trade [23] and [45]")).toBe("45");
+    expect(sectorCode("Prefix [23] suffix")).toBe("");
+    expect(sectorCode("Industry[23]")).toBe("23");
+    expect(sectorCode("Industry []")).toBe("");
     expect(sectorCode("No code")).toBe("");
     expect(sectorFullName("Construction [23]")).toBe("Construction");
+    expect(sectorFullName("Industry[23]")).toBe("Industry");
+    expect(sectorFullName("Industry  [23]")).toBe("Industry");
+    expect(sectorFullName("Industry [23] extra")).toBe("Industry [23] extra");
     expect(provinceOrder([])).toEqual([]);
+  });
+
+  it("handles tied vacancies, equal rate thresholds and trailing industry rows", () => {
+    const custom = structuredClone(data);
+    custom.sectors.total = {
+      industry: "Total",
+      vacancy_rate: 2.9,
+      vacancies: 999,
+      wage: 29.1,
+    };
+    custom.sectors.industries = [
+      {
+        industry: "First industry [11]",
+        vacancy_rate: 2.9,
+        vacancies: 150,
+        wage: 20,
+      },
+      {
+        industry: "Second industry [22]",
+        vacancy_rate: 3,
+        vacancies: 150,
+        wage: 21,
+      },
+      {
+        industry: "Third industry [33]",
+        vacancy_rate: 2.8,
+        vacancies: 50,
+        wage: 22,
+      },
+      {
+        industry: "No code",
+        vacancy_rate: 3.1,
+        vacancies: 100,
+        wage: 23,
+      },
+    ];
+    const model = buildIndustryModel(custom);
+    expect(model.rows.map((row) => row.code)).toEqual(["11", "22", "33", ""]);
+    expect(model.rows.map((row) => row.aboveTotal)).toEqual([
+      false,
+      true,
+      false,
+      true,
+    ]);
+    expect(model.top.code).toBe("11");
+    expect(model.mostVacancies.code).toBe("11");
+    expect(model.lowest.fullName).toBe("No code");
+    expect(model.lowest.shortName).toBe("No code");
   });
 });

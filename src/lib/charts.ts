@@ -1,4 +1,4 @@
-import { clamp } from "./format";
+import { clamp, formatInt, monthLong, monthShort, pct1 } from "./format";
 import { mean, rollingAvg } from "./rates";
 import type { RateCode, RatioPoint, Series } from "./types";
 
@@ -227,4 +227,168 @@ export function nearestIndex(
   if (count <= 1 || innerWidth <= 0) return 0;
   const position = (localX - left) / innerWidth;
   return clamp(Math.round(position * (count - 1)), 0, count - 1);
+}
+
+export function stepIndexForKey(
+  key: string,
+  current: number,
+  count: number,
+): number | null {
+  if (key === "ArrowLeft") return Math.max(0, current - 1);
+  if (key === "ArrowRight") return Math.min(count - 1, current + 1);
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  return null;
+}
+
+const EMPTY_RATIO_POINT: RatioPoint = ["", 0, 0, 0, null, null];
+
+export interface RatioExtremes {
+  minIndex: number;
+  minPoint: RatioPoint;
+  lastPoint: RatioPoint;
+}
+
+export function ratioExtremes(
+  series: ReadonlyArray<RatioPoint>,
+): RatioExtremes {
+  const minIndex = series.reduce(
+    (best, point, index) =>
+      point[1] < (series[best]?.[1] ?? Number.POSITIVE_INFINITY) ? index : best,
+    0,
+  );
+  return {
+    minIndex,
+    minPoint: series[minIndex] ?? EMPTY_RATIO_POINT,
+    lastPoint: series[series.length - 1] ?? EMPTY_RATIO_POINT,
+  };
+}
+
+export function ratioThresholdLabels(narrow: boolean): {
+  line: string;
+  zone: string;
+} {
+  return narrow
+    ? { line: "Shortage line · 1.0", zone: "SHORTAGE ZONE" }
+    : {
+        line: "Aggregate shortage line · 1.0",
+        zone: "AGGREGATE SHORTAGE ZONE",
+      };
+}
+
+export function ratioMinLabel(point: RatioPoint, narrow: boolean): string {
+  return narrow
+    ? `${point[1].toFixed(2)} · ${monthShort(point[0])}`
+    : `Closest ever: ${point[1].toFixed(2)} · ${monthLong(point[0])}`;
+}
+
+export function ratioStatus(point: RatioPoint | null | undefined): string {
+  if (!point) return "";
+  return `${monthLong(point[0])}: ${point[1].toFixed(2)} unemployed people per open job. ${formatInt(point[2])} unemployed, ${formatInt(point[3])} open jobs. Official rate ${point[4]?.toFixed(1) ?? "n/a"} percent. Vacancy rate ${point[5]?.toFixed(1) ?? "n/a"} percent.`;
+}
+
+export function ratioAriaLabel(series: ReadonlyArray<RatioPoint>): string {
+  const { minPoint, lastPoint } = ratioExtremes(series);
+  return `Line chart of unemployed people per open job in Canada from April 2015 to ${monthLong(lastPoint[0])}. It starts near 3, peaks above 4 in 2016, falls to a low of ${minPoint[1].toFixed(2)} in ${monthLong(minPoint[0])}, and is now ${lastPoint[1].toFixed(2)}. The line never goes below 1.0.`;
+}
+
+export interface RatioTooltipModel {
+  monthLong: string;
+  ratioLabel: string;
+  unemployedLabel: string;
+  jobsLabel: string;
+  officialRateLabel: string;
+  vacancyRateLabel: string;
+}
+
+export function ratioTooltipModel(point: RatioPoint): RatioTooltipModel {
+  return {
+    monthLong: monthLong(point[0]),
+    ratioLabel: point[1].toFixed(2),
+    unemployedLabel: formatInt(point[2]),
+    jobsLabel: formatInt(point[3]),
+    officialRateLabel: point[4] !== null ? `${point[4].toFixed(1)}%` : "n/a",
+    vacancyRateLabel: point[5] !== null ? `${point[5].toFixed(1)}%` : "n/a",
+  };
+}
+
+const EMPTY_HISTORY_POINT: HistoryPoint = { date: "", r1: 0, r4: 0, r8: 0 };
+
+export function historyEndPoint(
+  points: ReadonlyArray<HistoryPoint>,
+): HistoryPoint {
+  return points[points.length - 1] ?? EMPTY_HISTORY_POINT;
+}
+
+export function historyMaxY(points: ReadonlyArray<HistoryPoint>): number {
+  const maxR8 = Math.max(...points.map((point) => point.r8), 0);
+  return Math.ceil((maxR8 * 1.04) / 2) * 2;
+}
+
+export function historyGapLabel(point: { r8: number; r4: number }): string {
+  return `+${(point.r8 - point.r4).toFixed(1)} pts`;
+}
+
+export interface HistoryEndLabel {
+  key: "r8" | "r4" | "r1";
+  short: string;
+  color: string;
+  value: number;
+  valueLabel: string;
+}
+
+export function historyEndLabels(
+  point: Pick<HistoryPoint, "r8" | "r4" | "r1">,
+): HistoryEndLabel[] {
+  return [
+    {
+      key: "r8" as const,
+      short: "R8",
+      color: "#df4f2b",
+      value: point.r8,
+      valueLabel: `${point.r8.toFixed(1)}%`,
+    },
+    {
+      key: "r4" as const,
+      short: "R4",
+      color: "#16705a",
+      value: point.r4,
+      valueLabel: `${point.r4.toFixed(1)}%`,
+    },
+    {
+      key: "r1" as const,
+      short: "R1",
+      color: "#b97f17",
+      value: point.r1,
+      valueLabel: `${point.r1.toFixed(1)}%`,
+    },
+  ];
+}
+
+export function historyStatus(point: HistoryPoint | null | undefined): string {
+  if (!point) return "";
+  return `${monthLong(point.date)}, 12-month average: R8 ${point.r8.toFixed(1)} percent, R4 ${point.r4.toFixed(1)} percent, R1 ${point.r1.toFixed(1)} percent, gap ${(point.r8 - point.r4).toFixed(1)} points.`;
+}
+
+export function historyAriaLabel(points: ReadonlyArray<HistoryPoint>): string {
+  const end = historyEndPoint(points);
+  return `Line chart of 12-month average unemployment rates in Canada from 1998 to ${monthShort(end.date)}. R8 broadest is ${end.r8.toFixed(1)} percent, R4 official is ${end.r4.toFixed(1)} percent, and R1 long-term is ${end.r1.toFixed(1)} percent.`;
+}
+
+export interface HistoryTooltipModel {
+  monthLong: string;
+  r8Label: string;
+  r4Label: string;
+  r1Label: string;
+  gapLabel: string;
+}
+
+export function historyTooltipModel(point: HistoryPoint): HistoryTooltipModel {
+  return {
+    monthLong: monthLong(point.date),
+    r8Label: pct1(point.r8),
+    r4Label: pct1(point.r4),
+    r1Label: pct1(point.r1),
+    gapLabel: historyGapLabel(point),
+  };
 }
