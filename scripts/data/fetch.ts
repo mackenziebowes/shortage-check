@@ -20,6 +20,10 @@ import {
 } from "../../src/lib/data/pumf";
 import { pythonRound } from "../../src/lib/data/rounding";
 import {
+  LabourDatasetSchema,
+  QuestionsDatasetSchema,
+} from "../../src/lib/data/schemas";
+import {
   parseJv,
   parseLfs,
   parseRates,
@@ -325,6 +329,7 @@ export async function main(
     formatGeneratedAt(new Date()),
   );
   validateLabour(labourData);
+  const validatedLabour = LabourDatasetSchema.parse(labourData);
 
   log("Building questions dataset");
   log("Fetching immigrant labour force table (14-10-0471)");
@@ -368,17 +373,18 @@ export async function main(
     formatGeneratedAt(new Date()),
   );
   validateQuestions(questionsData, log);
+  const validatedQuestions = QuestionsDatasetSchema.parse(questionsData);
 
-  const labourLatest = labourData.meta.latest;
+  const labourLatest = validatedLabour.meta.latest;
   await writeJson(
     options.output,
-    labourData,
+    validatedLabour,
     `LFS ${labourLatest.lfs} | JV ${labourLatest.jv} | sectors ${labourLatest.sectors}`,
   );
-  const qLatest = questionsData.meta.latest;
+  const qLatest = validatedQuestions.meta.latest;
   await writeJson(
     options.questionsOutput,
-    questionsData,
+    validatedQuestions,
     `rates ${qLatest.rates} | immigrants ${qLatest.immigrants} | LFS ${qLatest.lfs} | PUMF ${qLatest.pumf}`,
   );
   return 0;

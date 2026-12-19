@@ -1,7 +1,7 @@
 /* biome-ignore-all lint/style/noNonNullAssertion: test fixtures are valid before targeted mutation */
 import { describe, expect, it } from "vitest";
 import { GEOS, RATE_CODES } from "./constants";
-import type { LabourData, QuestionsData } from "./labour";
+import type { LabourData, QuestionsData } from "./schemas";
 import { validateLabour, validateQuestions } from "./validation";
 
 function series(length: number, value = 1): Array<[string, number]> {
@@ -359,7 +359,7 @@ describe("validateLabour", () => {
       [
         "Industry table is missing the all-industries total",
         (data) => {
-          data.sectors.total = null;
+          (data.sectors as unknown as { total: unknown }).total = null;
         },
       ],
     ];

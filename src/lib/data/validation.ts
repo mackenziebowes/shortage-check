@@ -1,5 +1,5 @@
 import { GEOS, RATE_CODES } from "./constants";
-import type { LabourData, QuestionsData } from "./labour";
+import type { LabourData, QuestionsData } from "./schemas";
 
 type Obj = Record<string, unknown>;
 
@@ -38,7 +38,8 @@ export function validateLabour(data: LabourData): void {
   if (data.sectors.industries.length < 15) {
     throw new Error("Industry table did not contain enough top-level sectors");
   }
-  if (data.sectors.total === null) {
+  const total: (typeof data.sectors)["total"] | null = data.sectors.total;
+  if (total === null) {
     throw new Error("Industry table is missing the all-industries total");
   }
 }
