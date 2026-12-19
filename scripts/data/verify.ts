@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { LabourData, QuestionsData } from "../../src/lib/data/labour";
 import { pythonRound } from "../../src/lib/data/rounding";
+import type { LabourData, QuestionsData } from "../../src/lib/data/schemas";
 import type { GenderContext } from "../../src/lib/data/statcan";
 import {
   BOREALIS_CACHE_DIR,
@@ -154,7 +154,7 @@ function verifyInternal(labour: LabourData, questions: QuestionsData): void {
     "R8 avg12 > R4 avg12",
   );
 
-  for (const code of ["R4", "R5", "R6", "R7", "R8"]) {
+  for (const code of ["R4", "R5", "R6", "R7", "R8"] as const) {
     const month = why.month;
     const seriesMap = new Map(labour.rates.Canada?.[code] ?? []);
     check(seriesMap.has(month), `Published ${code} exists for ${month}`);
@@ -587,7 +587,7 @@ async function verifyStatcanSources(questions: QuestionsData): Promise<void> {
       );
     }
   }
-  for (const key of ["landed_all", "born_canada"]) {
+  for (const key of ["landed_all", "born_canada"] as const) {
     const aggregate = imm.aggregates[key];
     if (!aggregate) throw new Error(`Missing aggregate ${key}`);
     check(
@@ -595,7 +595,7 @@ async function verifyStatcanSources(questions: QuestionsData): Promise<void> {
         pythonRound(seenValue(key, "15_plus", "population")[1] * 1000),
       `0471 aggregate ${key} population matches source`,
     );
-    for (const age of ["25_54", "15_plus"]) {
+    for (const age of ["25_54", "15_plus"] as const) {
       for (const metric of [
         "unemployment",
         "employment",

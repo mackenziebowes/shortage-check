@@ -11,6 +11,14 @@ import type { ImmigrantLanding } from "./immigrants";
 import type { PumfResult } from "./pumf";
 import { pythonRound } from "./rounding";
 import type {
+  AgeContextGroup,
+  LabourData,
+  QuestionSource,
+  QuestionStatcanSource,
+  QuestionsData,
+  RatioPoint,
+} from "./schemas";
+import type {
   AgeContext,
   GenderContext,
   JvByGeo,
@@ -20,42 +28,6 @@ import type {
   SeriesMap,
 } from "./statcan";
 
-export type RatioPoint = [
-  month: string,
-  ratio: number,
-  unemployedPeople: number,
-  jobs: number,
-  unemploymentRate: number | null,
-  vacancyRate: number | null,
-];
-
-export interface RatioByGeo {
-  [geo: string]: RatioPoint[];
-}
-
-export interface LabourData {
-  meta: {
-    generated_at: string;
-    latest: { lfs: string; rates: string; jv: string; sectors: string | null };
-    sources: Array<{
-      key: string;
-      id: string;
-      pid: string;
-      title: string;
-      cadence: string;
-      url: string;
-      csv: string;
-    }>;
-    notes: string[];
-  };
-  geographies: string[];
-  rates: RatesByGeo;
-  lfs: LfsByGeo;
-  jv: JvByGeo;
-  ratio: RatioByGeo;
-  sectors: SectorsResult;
-}
-
 function toMap(series: Array<[string, number]>): SeriesMap {
   const map: SeriesMap = {};
   for (const [date, value] of series) {
@@ -64,8 +36,11 @@ function toMap(series: Array<[string, number]>): SeriesMap {
   return map;
 }
 
-export function computeRatio(lfs: LfsByGeo, jv: JvByGeo): RatioByGeo {
-  const ratio: RatioByGeo = {};
+export function computeRatio(
+  lfs: LfsByGeo,
+  jv: JvByGeo,
+): Record<string, RatioPoint[]> {
+  const ratio: Record<string, RatioPoint[]> = {};
   for (const geo of GEOS) {
     const lfsGeo = lfs[geo];
     const jvGeo = jv[geo];
@@ -189,64 +164,11 @@ export function buildLabourDataset(
     lfs,
     jv,
     ratio,
-    sectors,
+    sectors: sectors as unknown as LabourData["sectors"],
   };
 }
 
-export interface AgeGroupOutput {
-  key: string;
-  label: string;
-  short: string;
-  month: string;
-  r1_avg12: number;
-  r1_latest: number;
-  r4_avg12: number;
-  r4_latest: number;
-  r8_avg12: number;
-  r8_latest: number;
-  window_start: string;
-  window_end: string;
-  employment_rate: number;
-  participation_rate: number;
-  employment_month: string;
-}
-
-export interface QuestionsData {
-  meta: {
-    generated_at: string;
-    latest: {
-      rates: string;
-      immigrants: string;
-      lfs: string;
-      pumf: string | null;
-    };
-    sources: Array<Record<string, unknown>>;
-    notes: string[];
-  };
-  immigrant_landing: ImmigrantLanding;
-  pumf_r5: PumfResult["pumf_r5"] | null;
-  why_r5_moves: PumfResult["why_r5_moves"] | null;
-  age_context: {
-    month: string;
-    window_start: string;
-    window_end: string;
-    employment_month: string;
-    employment_window_start: string;
-    basis: string;
-    groups: AgeGroupOutput[];
-    older_55_64: GenderContext["older_55_64"] | Record<string, never>;
-  };
-  gender_context: {
-    month: string;
-    age_group: string;
-    basis: string;
-    groups: {
-      women: { label: string } & GenderContext["women"];
-      men: { label: string } & GenderContext["men"];
-      total: { label: string } & GenderContext["total"];
-    };
-  };
-}
+export type AgeGroupOutput = AgeContextGroup;
 
 export function pickPreviousPumf(
   previous: Record<string, unknown> | null,
@@ -312,18 +234,18 @@ export function buildQuestionsDataset(
     },
   };
 
-  const sources: Array<Record<string, unknown>> = [
-    tableSource(
+  const sources: QuestionSource[] = [
+    questionTableSource(
       "rates",
       TABLES.rates,
       "Published R1–R8; age-group R1/R4/R8 trailing 12-month context",
     ),
-    tableSource(
+    questionTableSource(
       "lfs",
       TABLES.lfs,
       "Women+/Men+ 25–54 seasonally adjusted unemployment, employment and participation",
     ),
-    tableSource(
+    questionTableSource(
       "imm",
       IMMIGRANT_TABLE,
       "Three-month moving average ending latest month, unadjusted, Canada excluding territories: unemployment by years since landing (25–54); 15+ vs 25–54 context; total-population age employment rates",
@@ -391,9 +313,9 @@ export function buildQuestionsDataset(
 
   return {
     meta,
-    immigrant_landing: imm,
-    pumf_r5: pumfR5,
-    why_r5_moves: whyR5Moves,
+    immigrant_landing: imm as unknown as QuestionsData["immigrant_landing"],
+    pumf_r5: pumfR5 as QuestionsData["pumf_r5"],
+    why_r5_moves: whyR5Moves as QuestionsData["why_r5_moves"],
     age_context: {
       month: ratesMonth,
       window_start: ageWindowStart,
@@ -403,8 +325,16 @@ export function buildQuestionsDataset(
       basis:
         "R1/R4/R8: trailing 12-month average of unadjusted monthly rates (table 14-10-0077-01). Employment and participation: three-month moving average ending latest month, unadjusted, total population (table 14-10-0471-01).",
       groups: ageGroups,
-      older_55_64: older ?? {},
+      older_55_64: (older ?? {}) as QuestionsData["age_context"]["older_55_64"],
     },
     gender_context: gender,
   };
+}
+
+function questionTableSource(
+  key: string,
+  table: TableSpec,
+  use: string,
+): QuestionStatcanSource {
+  return { ...tableSource(key, table, use), use };
 }
