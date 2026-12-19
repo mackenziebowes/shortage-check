@@ -10,8 +10,16 @@ import { Sparkline } from "@/components/charts/Sparkline";
 import { LiveStatus } from "@/components/ui/LiveStatus";
 import { SegmentedToggle } from "@/components/ui/SegmentedToggle";
 import { RATE_META } from "@/content/rates";
-import { clamp, monthLong, monthShort } from "@/lib/format";
-import { getRate, relativeToR4, rollingAvg } from "@/lib/rates";
+import {
+  adjacentRateCodes,
+  basisNote,
+  ladderSparkValues,
+  periodLabel,
+  rateBarWidth,
+  rateStatus,
+} from "@/lib/explorers";
+import { monthShort } from "@/lib/format";
+import { getRate, relativeToR4 } from "@/lib/rates";
 import type { RateCode, RateMode, Series } from "@/lib/types";
 import { RATE_CODES } from "@/lib/types";
 
@@ -25,7 +33,6 @@ export interface LadderExplorerProps {
 type PendingFocus =
   { kind: "row"; code: RateCode } | { kind: "step"; step: number } | null;
 
-const MAX_SCALE = 10;
 const MODE_OPTIONS: ReadonlyArray<{ value: RateMode; label: string }> = [
   { value: "avg12", label: "12-month average" },
   { value: "latest", label: "Latest month" },
@@ -45,36 +52,6 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-function periodLabel(asOf: string, mode: RateMode): string {
-  return mode === "avg12"
-    ? `12-month average to ${monthLong(asOf)} · unadjusted`
-    : `Latest month · ${monthLong(asOf)} · raw, unadjusted`;
-}
-
-function statusFor(
-  code: RateCode,
-  mode: RateMode,
-  rates: Record<RateCode, Series>,
-): string {
-  const meta = RATE_META[code];
-  const { value, asOf } = getRate(rates[code], mode);
-  const spokenPeriod = periodLabel(asOf, mode);
-  return `${code}, ${meta.name}: ${value.toFixed(1)} percent, ${spokenPeriod.charAt(0).toLowerCase()}${spokenPeriod.slice(1)}.`;
-}
-
-function basisNote(
-  mode: RateMode,
-  ratesMonthShort: string,
-  scoreboardR4: number,
-  lfsMonthShort: string,
-): string {
-  const sa = `${scoreboardR4.toFixed(1)}%`;
-  if (mode === "avg12") {
-    return `Trailing 12-month average to ${ratesMonthShort}. R1–R8 are published without seasonal adjustment, so averaging 12 months compares like with like. These values are unadjusted and differ from the scoreboard’s seasonally adjusted R4 of ${sa} (${lfsMonthShort}).`;
-  }
-  return `Latest month: ${ratesMonthShort} — raw and not seasonally adjusted. Seasonal swings can move one month by several tenths; switch to the 12-month average for trend. The scoreboard’s R4 is ${sa} (${lfsMonthShort}, seasonally adjusted).`;
-}
-
 export function LadderExplorer({
   rates,
   ratesMonthShort,
@@ -83,7 +60,7 @@ export function LadderExplorer({
 }: LadderExplorerProps) {
   const [mode, setMode] = useState<RateMode>("avg12");
   const [selected, setSelected] = useState<RateCode>("R4");
-  const [status, setStatus] = useState(() => statusFor("R4", "avg12", rates));
+  const [status, setStatus] = useState(() => rateStatus("R4", "avg12", rates));
   const [pendingFocus, setPendingFocus] = useState<PendingFocus>(null);
   const detailRef = useRef<HTMLElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -117,7 +94,7 @@ export function LadderExplorer({
 
   function selectRate(code: RateCode, nextMode: RateMode = mode) {
     setSelected(code);
-    setStatus(statusFor(code, nextMode, rates));
+    setStatus(rateStatus(code, nextMode, rates));
   }
 
   function handleRowClick(
@@ -153,7 +130,7 @@ export function LadderExplorer({
   function handleModeChange(nextMode: RateMode) {
     if (nextMode === mode) return;
     setMode(nextMode);
-    setStatus(statusFor(selected, nextMode, rates));
+    setStatus(rateStatus(selected, nextMode, rates));
   }
 
   function stepRate(step: number) {
@@ -180,15 +157,9 @@ export function LadderExplorer({
   const r4 = getRate(rates.R4, mode).value;
   const relative = relativeToR4(selected, current.value, r4);
   const raw = rates[selected];
-  const sparkValues = (mode === "avg12" ? rollingAvg(raw) : raw).map(
-    (point) => point[1],
-  );
+  const sparkValues = ladderSparkValues(raw, mode);
   const period = periodLabel(current.asOf, mode);
-  const selectedIndex = RATE_CODES.indexOf(selected);
-  const prevCode =
-    RATE_CODES[(selectedIndex - 1 + RATE_CODES.length) % RATE_CODES.length] ??
-    "R8";
-  const nextCode = RATE_CODES[(selectedIndex + 1) % RATE_CODES.length] ?? "R1";
+  const { prev: prevCode, next: nextCode } = adjacentRateCodes(selected);
   const lastDate = raw[raw.length - 1]?.[0] ?? "";
 
   return (
@@ -216,7 +187,7 @@ export function LadderExplorer({
           {RATE_CODES.map((code) => {
             const rateMeta = RATE_META[code];
             const { value } = getRate(rates[code], mode);
-            const width = clamp((value / MAX_SCALE) * 100, 0, 100);
+            const width = rateBarWidth(value);
             const active = code === selected;
             return (
               <button

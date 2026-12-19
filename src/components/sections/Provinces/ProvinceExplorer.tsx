@@ -6,7 +6,12 @@ import {
   useState,
 } from "react";
 import { ProvinceSpark } from "@/components/charts/ProvinceSpark/ProvinceSpark";
-import { clamp, monthShort } from "@/lib/format";
+import {
+  monthsBelowLabel,
+  provinceSparkEndMonth,
+  provinceStatus,
+} from "@/lib/explorers";
+import { clamp } from "@/lib/format";
 import { type ProvinceModel, provinceOrder } from "@/lib/site";
 
 export interface ProvinceExplorerProps {
@@ -15,10 +20,6 @@ export interface ProvinceExplorerProps {
 }
 
 const PROVINCE_MAX = 4.6;
-
-function statusFor(model: ProvinceModel): string {
-  return `${model.isCanada ? "Canada" : model.geo}: ${model.ratio.toFixed(2)} unemployed people per open job, ${model.ratioMonthShort}. Official rate ${model.r4.value.toFixed(1)} percent, R8 12-month average ${model.r8.avg.toFixed(1)} percent, vacancy rate ${model.jv.rate.toFixed(1)} percent.`;
-}
 
 function isNarrowViewport(): boolean {
   return (
@@ -43,7 +44,7 @@ export function ProvinceExplorer({
     provinces.find((model) => model.geo === initialGeo) ?? provinces[0];
   const [selected, setSelected] = useState(initialModel?.geo ?? "Canada");
   const [status, setStatus] = useState(() =>
-    initialModel ? statusFor(initialModel) : "",
+    initialModel ? provinceStatus(initialModel) : "",
   );
   const [pendingFocus, setPendingFocus] = useState<
     { kind: "row"; geo: string } | { kind: "step"; step: number } | null
@@ -84,7 +85,7 @@ export function ProvinceExplorer({
     const model = provinces.find((item) => item.geo === geo);
     if (!model) return;
     setSelected(geo);
-    setStatus(statusFor(model));
+    setStatus(provinceStatus(model));
     if (options.focusStep !== undefined)
       setPendingFocus({ kind: "step", step: options.focusStep });
     if (options.scroll && isNarrowViewport()) {
@@ -138,10 +139,7 @@ export function ProvinceExplorer({
   }
 
   if (!current) return null;
-  const belowText =
-    current.monthsBelow === 0
-      ? "none"
-      : `${current.monthsBelow} month${current.monthsBelow === 1 ? "" : "s"}`;
+  const belowText = monthsBelowLabel(current.monthsBelow);
 
   return (
     <>
@@ -295,11 +293,7 @@ export function ProvinceExplorer({
             <div className="prov-spark-label">
               <span>Unemployed per open job</span>
               <span>
-                2015 –{" "}
-                {monthShort(
-                  current.series[current.series.length - 1]?.[0] ?? "",
-                )}{" "}
-                · dashed = 1.0
+                2015 – {provinceSparkEndMonth(current)} · dashed = 1.0
               </span>
             </div>
           </div>

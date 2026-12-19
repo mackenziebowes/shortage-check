@@ -6,16 +6,24 @@ import {
   buildRatioRows,
   buildSparkGeometry,
   type HistoryPoint,
+  historyAriaLabel,
+  historyEndLabels,
+  historyEndPoint,
+  historyGapLabel,
+  historyMaxY,
+  historyStatus,
+  historyTooltipModel,
   nearestIndex,
+  ratioAriaLabel,
+  ratioExtremes,
+  ratioMinLabel,
+  ratioStatus,
+  ratioThresholdLabels,
+  ratioTooltipModel,
+  stepIndexForKey,
   tooltipPosition,
 } from "./charts";
 import type { RateCode, RatioPoint, Series } from "./types";
-
-const points: HistoryPoint[] = [
-  { date: "2025-01", r8: 9, r4: 6, r1: 1 },
-  { date: "2025-02", r8: 10, r4: 7, r1: 2 },
-  { date: "2026-01", r8: 8, r4: 6, r1: 1 },
-];
 
 describe("chart geometry and tables", () => {
   it("builds a sparkline path and baseline", () => {
@@ -117,6 +125,8 @@ describe("chart geometry and tables", () => {
     const rows = buildHistoryRows(history);
     expect(rows.at(-1)?.label).toBe("1999 YTD");
     expect(rows[0]?.gap).toBeCloseTo(2, 5);
+    expect(rows[0]?.r1).toBeCloseTo(0.74, 5);
+    expect(rows.at(-1)?.r1).toBeCloseTo(0.82, 5);
   });
 
   it("groups ratio rows with low, high and averages", () => {
@@ -172,6 +182,14 @@ describe("chart geometry and tables", () => {
       left: 6,
       top: 6,
     });
+    expect(tooltipPosition(370, 100, 400, 300, 20, 40)).toEqual({
+      left: 334,
+      top: 46,
+    });
+    expect(tooltipPosition(420, 100, 400, 300, 80, 40)).toEqual({
+      left: 314,
+      top: 46,
+    });
   });
 
   it("maps pointer x to nearest index and clamps", () => {
@@ -180,5 +198,208 @@ describe("chart geometry and tables", () => {
     expect(nearestIndex(200, 0, 100, 3)).toBe(2);
     expect(nearestIndex(10, 0, 0, 5)).toBe(0);
     expect(nearestIndex(10, 0, 10, 1)).toBe(0);
+    expect(nearestIndex(30, 100, 200, 5)).toBe(0);
+    expect(nearestIndex(0, 30, 10, 2)).toBe(0);
+  });
+});
+
+describe("chart interaction helpers", () => {
+  it.each([
+    ["ArrowLeft", 2, 5, 1],
+    ["ArrowLeft", 0, 5, 0],
+    ["ArrowRight", 2, 5, 3],
+    ["ArrowRight", 4, 5, 4],
+    ["Home", 3, 5, 0],
+    ["End", 1, 5, 4],
+    ["Enter", 3, 5, null],
+    ["Escape", 3, 5, null],
+    ["", 3, 5, null],
+  ] as const)(
+    "stepIndexForKey(%s, %d, %d) = %s",
+    (key, current, count, expected) => {
+      expect(stepIndexForKey(key, current, count)).toBe(expected);
+    },
+  );
+
+  it("finds the first minimum and last point of a ratio series", () => {
+    const series: RatioPoint[] = [
+      ["2025-01", 2, 10, 5, 5, 2],
+      ["2025-02", 1, 20, 6, null, null],
+      ["2025-03", 1, 30, 7, 5, 2],
+      ["2025-04", 3, 40, 8, 5, 2],
+    ];
+    expect(ratioExtremes(series)).toEqual({
+      minIndex: 1,
+      minPoint: series[1],
+      lastPoint: series[3],
+    });
+    expect(ratioExtremes([])).toEqual({
+      minIndex: 0,
+      minPoint: ["", 0, 0, 0, null, null],
+      lastPoint: ["", 0, 0, 0, null, null],
+    });
+  });
+
+  it("builds ratio labels for narrow and wide charts", () => {
+    const point: RatioPoint = ["2022-07", 1.024, 100, 10, 5, 2];
+    expect(ratioThresholdLabels(true)).toEqual({
+      line: "Shortage line · 1.0",
+      zone: "SHORTAGE ZONE",
+    });
+    expect(ratioThresholdLabels(false)).toEqual({
+      line: "Aggregate shortage line · 1.0",
+      zone: "AGGREGATE SHORTAGE ZONE",
+    });
+    expect(ratioMinLabel(point, true)).toBe("1.02 · Jul 2022");
+    expect(ratioMinLabel(point, false)).toBe("Closest ever: 1.02 · July 2022");
+  });
+
+  it("builds the ratio status and tooltip with numeric and missing rates", () => {
+    const full: RatioPoint = ["2026-09", 2.793, 1474900, 528115, 6.4, 2.9];
+    const missingRates: RatioPoint = [
+      "2026-09",
+      2.793,
+      1474900,
+      528115,
+      null,
+      null,
+    ];
+    expect(ratioStatus(full)).toBe(
+      "September 2026: 2.79 unemployed people per open job. 1,474,900 unemployed, 528,115 open jobs. Official rate 6.4 percent. Vacancy rate 2.9 percent.",
+    );
+    expect(ratioStatus(missingRates)).toBe(
+      "September 2026: 2.79 unemployed people per open job. 1,474,900 unemployed, 528,115 open jobs. Official rate n/a percent. Vacancy rate n/a percent.",
+    );
+    expect(ratioStatus(null)).toBe("");
+    expect(ratioStatus(undefined)).toBe("");
+    expect(ratioTooltipModel(full)).toEqual({
+      monthLong: "September 2026",
+      ratioLabel: "2.79",
+      unemployedLabel: "1,474,900",
+      jobsLabel: "528,115",
+      officialRateLabel: "6.4%",
+      vacancyRateLabel: "2.9%",
+    });
+    expect(ratioTooltipModel(missingRates)).toEqual({
+      monthLong: "September 2026",
+      ratioLabel: "2.79",
+      unemployedLabel: "1,474,900",
+      jobsLabel: "528,115",
+      officialRateLabel: "n/a",
+      vacancyRateLabel: "n/a",
+    });
+  });
+
+  it("builds the ratio aria description", () => {
+    const series: RatioPoint[] = [
+      ["2022-07", 1.2, 10, 5, 5, 2],
+      ["2026-09", 2.345, 20, 5, 5, 2],
+    ];
+    expect(ratioAriaLabel(series)).toBe(
+      "Line chart of unemployed people per open job in Canada from April 2015 to September 2026. It starts near 3, peaks above 4 in 2016, falls to a low of 1.20 in July 2022, and is now 2.35. The line never goes below 1.0.",
+    );
+    expect(ratioAriaLabel([])).toBe(
+      "Line chart of unemployed people per open job in Canada from April 2015 to January 0. It starts near 3, peaks above 4 in 2016, falls to a low of 0.00 in January 0, and is now 0.00. The line never goes below 1.0.",
+    );
+  });
+
+  it("derives history end points, y-axis scale and gap labels", () => {
+    const first: HistoryPoint = { date: "2025-01", r1: 1, r4: 5, r8: 7 };
+    const last: HistoryPoint = {
+      date: "2026-11",
+      r1: 0.8750000000000001,
+      r4: 6.591666666666668,
+      r8: 8.883333333333333,
+    };
+    expect(historyEndPoint([first, last])).toBe(last);
+    expect(historyEndPoint([])).toEqual({
+      date: "",
+      r1: 0,
+      r4: 0,
+      r8: 0,
+    });
+    expect(historyMaxY([])).toBe(0);
+    expect(historyMaxY([first])).toBe(8);
+    expect(historyMaxY([{ date: "2025-01", r1: 0, r4: 0, r8: 1 }])).toBe(2);
+    expect(
+      historyMaxY([
+        first,
+        { date: "2025-02", r1: 0, r4: 0, r8: 10 },
+        { date: "2025-03", r1: 0, r4: 0, r8: 20 },
+      ]),
+    ).toBe(22);
+    expect(historyMaxY([{ date: "2025-01", r1: 0, r4: 0, r8: -5 }])).toBe(0);
+    expect(historyGapLabel({ r8: 8.9, r4: 6.6 })).toBe("+2.3 pts");
+    expect(
+      historyGapLabel({ r8: 8.883333333333333, r4: 6.591666666666668 }),
+    ).toBe("+2.3 pts");
+    expect(historyGapLabel({ r8: 5, r4: 5 })).toBe("+0.0 pts");
+  });
+
+  it("builds history end labels, status and tooltips", () => {
+    const point: HistoryPoint = {
+      date: "2026-11",
+      r1: 0.8750000000000001,
+      r4: 6.591666666666668,
+      r8: 8.883333333333333,
+    };
+    expect(historyEndLabels(point)).toEqual([
+      {
+        key: "r8",
+        short: "R8",
+        color: "#df4f2b",
+        value: point.r8,
+        valueLabel: "8.9%",
+      },
+      {
+        key: "r4",
+        short: "R4",
+        color: "#16705a",
+        value: point.r4,
+        valueLabel: "6.6%",
+      },
+      {
+        key: "r1",
+        short: "R1",
+        color: "#b97f17",
+        value: point.r1,
+        valueLabel: "0.9%",
+      },
+    ]);
+    expect(historyStatus(point)).toBe(
+      "November 2026, 12-month average: R8 8.9 percent, R4 6.6 percent, R1 0.9 percent, gap 2.3 points.",
+    );
+    expect(historyStatus(null)).toBe("");
+    expect(historyStatus(undefined)).toBe("");
+    expect(
+      historyStatus({ date: "2024-01", r1: 1.27, r4: 3.14, r8: 5.26 }),
+    ).toBe(
+      "January 2024, 12-month average: R8 5.3 percent, R4 3.1 percent, R1 1.3 percent, gap 2.1 points.",
+    );
+    expect(historyTooltipModel(point)).toEqual({
+      monthLong: "November 2026",
+      r8Label: "8.9%",
+      r4Label: "6.6%",
+      r1Label: "0.9%",
+      gapLabel: "+2.3 pts",
+    });
+  });
+
+  it("builds the history aria description and empty fallback", () => {
+    const points: HistoryPoint[] = [
+      { date: "2025-01", r1: 1.04, r4: 5.06, r8: 7.08 },
+      {
+        date: "2026-11",
+        r1: 0.8750000000000001,
+        r4: 6.591666666666668,
+        r8: 8.883333333333333,
+      },
+    ];
+    expect(historyAriaLabel(points)).toBe(
+      "Line chart of 12-month average unemployment rates in Canada from 1998 to Nov 2026. R8 broadest is 8.9 percent, R4 official is 6.6 percent, and R1 long-term is 0.9 percent.",
+    );
+    expect(historyAriaLabel([])).toBe(
+      "Line chart of 12-month average unemployment rates in Canada from 1998 to Jan 0. R8 broadest is 0.0 percent, R4 official is 0.0 percent, and R1 long-term is 0.0 percent.",
+    );
   });
 });

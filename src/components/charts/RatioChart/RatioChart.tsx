@@ -6,8 +6,19 @@ import {
   useState,
 } from "react";
 import { LiveStatus } from "@/components/ui/LiveStatus";
-import { buildRatioRows, nearestIndex, tooltipPosition } from "@/lib/charts";
-import { clamp, formatInt, monthLong, monthShort } from "@/lib/format";
+import {
+  buildRatioRows,
+  nearestIndex,
+  ratioAriaLabel,
+  ratioExtremes,
+  ratioMinLabel,
+  ratioStatus,
+  ratioThresholdLabels,
+  ratioTooltipModel,
+  stepIndexForKey,
+  tooltipPosition,
+} from "@/lib/charts";
+import { formatInt, monthLong, monthShort } from "@/lib/format";
 import type { RatioPoint } from "@/lib/types";
 
 export interface RatioChartProps {
@@ -120,21 +131,15 @@ export function RatioChart({ series }: RatioChartProps) {
     );
   });
 
-  const minIdx = series.reduce(
-    (best, point, index) =>
-      point[1] < (series[best]?.[1] ?? Number.POSITIVE_INFINITY) ? index : best,
-    0,
-  );
-  const minPoint = series[minIdx] ?? ["", 0, 0, 0, null, null];
-  const minX = xScale(minIdx);
+  const { minIndex, minPoint, lastPoint } = ratioExtremes(series);
+  const minX = xScale(minIndex);
   const minY = yScale(minPoint[1]);
-  const minLabel = narrow
-    ? `${minPoint[1].toFixed(2)} · ${monthShort(minPoint[0])}`
-    : `Closest ever: ${minPoint[1].toFixed(2)} · ${monthLong(minPoint[0])}`;
-  const lastPoint = series[n - 1] ?? ["", 0, 0, 0, null, null];
+  const minLabel = ratioMinLabel(minPoint, narrow);
   const lastX = xScale(n - 1);
   const lastY = yScale(lastPoint[1]);
+  const thresholds = ratioThresholdLabels(narrow);
   const activePoint = active !== null ? series[active] : null;
+  const tooltip = activePoint ? ratioTooltipModel(activePoint) : null;
 
   useEffect(() => {
     if (active === null || narrow) return;
@@ -176,22 +181,15 @@ export function RatioChart({ series }: RatioChartProps) {
       setActive(null);
       return;
     }
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const next = stepIndexForKey(event.key, active ?? n - 1, n);
+    if (next === null) return;
     event.preventDefault();
-    const current = active ?? n - 1;
-    let next = current;
-    if (event.key === "ArrowLeft") next = Math.max(0, current - 1);
-    if (event.key === "ArrowRight") next = Math.min(n - 1, current + 1);
-    if (event.key === "Home") next = 0;
-    if (event.key === "End") next = n - 1;
     setActive(next);
   }
 
-  const status = activePoint
-    ? `${monthLong(activePoint[0])}: ${activePoint[1].toFixed(2)} unemployed people per open job. ${formatInt(activePoint[2])} unemployed, ${formatInt(activePoint[3])} open jobs. Official rate ${activePoint[4]?.toFixed(1) ?? "n/a"} percent. Vacancy rate ${activePoint[5]?.toFixed(1) ?? "n/a"} percent.`
-    : "";
+  const status = ratioStatus(activePoint);
   const rows = buildRatioRows(series);
-  const ariaLabel = `Line chart of unemployed people per open job in Canada from April 2015 to ${monthLong(lastPoint[0])}. It starts near 3, peaks above 4 in 2016, falls to a low of ${minPoint[1].toFixed(2)} in ${monthLong(minPoint[0])}, and is now ${lastPoint[1].toFixed(2)}. The line never goes below 1.0.`;
+  const ariaLabel = ratioAriaLabel(series);
 
   return (
     <figure className="chart-card chart-card--dark" id="ratio-figure">
@@ -278,7 +276,7 @@ export function RatioChart({ series }: RatioChartProps) {
             className="chart-annotation"
             fill="#8fd6bf"
           >
-            {narrow ? "Shortage line · 1.0" : "Aggregate shortage line · 1.0"}
+            {thresholds.line}
           </text>
           <text
             x={W - m.right - 6}
@@ -289,7 +287,7 @@ export function RatioChart({ series }: RatioChartProps) {
             opacity="0.72"
             style={{ fontSize: 9, letterSpacing: ".06em" }}
           >
-            {narrow ? "SHORTAGE ZONE" : "AGGREGATE SHORTAGE ZONE"}
+            {thresholds.zone}
           </text>
           {xTicks}
           <path
@@ -373,7 +371,7 @@ export function RatioChart({ series }: RatioChartProps) {
             opacity={active !== null ? 1 : 0}
           />
         </svg>
-        {activePoint ? (
+        {activePoint && tooltip ? (
           <div
             className="chart-tooltip"
             id="ratio-tooltip"
@@ -386,34 +384,26 @@ export function RatioChart({ series }: RatioChartProps) {
                   }
             }
           >
-            <div className="tt-month">{monthLong(activePoint[0])}</div>
+            <div className="tt-month">{tooltip.monthLong}</div>
             <div className="tt-main">
-              <strong>{activePoint[1].toFixed(2)}</strong>
+              <strong>{tooltip.ratioLabel}</strong>
               <span>unemployed people per open job</span>
             </div>
             <div className="tt-row">
               <span>Unemployed</span>
-              <strong>{formatInt(activePoint[2])}</strong>
+              <strong>{tooltip.unemployedLabel}</strong>
             </div>
             <div className="tt-row">
               <span>Open jobs</span>
-              <strong>{formatInt(activePoint[3])}</strong>
+              <strong>{tooltip.jobsLabel}</strong>
             </div>
             <div className="tt-row">
               <span>Official rate (R4, SA)</span>
-              <strong className="tt-green">
-                {activePoint[4] !== null
-                  ? `${activePoint[4].toFixed(1)}%`
-                  : "n/a"}
-              </strong>
+              <strong className="tt-green">{tooltip.officialRateLabel}</strong>
             </div>
             <div className="tt-row">
               <span>Job vacancy rate</span>
-              <strong>
-                {activePoint[5] !== null
-                  ? `${activePoint[5].toFixed(1)}%`
-                  : "n/a"}
-              </strong>
+              <strong>{tooltip.vacancyRateLabel}</strong>
             </div>
           </div>
         ) : null}

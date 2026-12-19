@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from "react";
+import { industryWageComparison } from "@/lib/explorers";
 import { clamp, formatInt, formatWage, signedPoints } from "@/lib/format";
 import type { IndustryModel, SectorView } from "@/lib/site";
 
@@ -74,10 +75,7 @@ export function IndustryExplorer({ model, quarter }: IndustryExplorerProps) {
     );
   }
 
-  const topWageComparison =
-    model.top.wage < model.totalWage
-      ? `below the all-industries average of ${formatWage(model.totalWage)}`
-      : `against an all-industries average of ${formatWage(model.totalWage)}`;
+  const topWageComparison = industryWageComparison(model);
 
   return (
     <div className="industry-grid">
