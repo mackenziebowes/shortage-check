@@ -21,7 +21,7 @@ Live site: <https://shortage-check.mackenziebowes.com/>
 
 - **Astro 7** static output + **React 19 islands** using local primitives built on `@ui-sdk/react`.
 - **Bun** for installs, scripts and the data pipeline; `bun.lock` is the only lockfile.
-- **Biome** for TS/TSX/CSS/JSON linting and formatting; `astro check` for `.astro` templates and TypeScript; `scripts/check-architecture.ts` for project rules.
+- **Biome** for TS/TSX/CSS/JSON linting and formatting; `astro check` for `.astro` templates and TypeScript; `scripts/check-architecture.ts` for project rules. `bun run lint` runs with `--error-on-warnings`.
 - **Vitest** unit tests and **Stryker** mutation testing with an enforced **85% break threshold**.
 - **Cloudflare Workers static assets** via `wrangler.jsonc` → `bun run deploy`.
 - Browser verification uses Rotunda / `seat`, not Playwright.
@@ -127,8 +127,8 @@ src/components/sections/       Hero, Scoreboard, Ladder, Ratio, Provinces, LongV
 src/components/charts/         Sparkline, ProvinceSpark, RatioChart, HistoryChart
 src/components/ui/             Button, SegmentedToggle, LiveStatus, CopyReceiptButton + registry.md
 src/content/rates.ts           editorial rate definitions and sector labels
-src/lib/                       pure logic: format, rates, charts, site model, receipt
-src/lib/data/                  pure parsing, calculations, schemas, validation + tests
+src/lib/                       pure logic: format, rates, charts, receipt, questions/explorers, site.ts + site/*.
+src/lib/data/                  pure parsing, calculations, canonical zod schemas, validation + tests
 src/styles/                    global.css, questions.css (self-hosted fonts under public/assets/fonts)
 public/data/labour.json        generated dataset (downloadable from the page)
 public/data/questions.json     generated questions dataset
@@ -138,6 +138,8 @@ AGENTS.md                      project rules for agents
 ```
 
 ## Data shape (`public/data/labour.json`)
+
+Both JSON datasets are written only after Zod validation in `scripts/data/fetch.ts` and parsed again at build time by `src/lib/load-data.ts` against the canonical schemas in `src/lib/data/schemas.ts` (whose inferred types are re-exported from `src/lib/types.ts`).
 
 Unchanged from the original site:
 
@@ -165,4 +167,4 @@ Unchanged from the original site:
 - Type: Fraunces (display), Instrument Sans (text), IBM Plex Mono (data labels).
 - Charts are hand-built SVG React islands with pointer, touch, and keyboard (← → Home End) exploration plus expandable yearly data tables; the questions section adds lightweight CSS bars, an R5 scope toggle, and accessible tables.
 - No trackers, cookies, ads, or external runtime requests. Fonts are self-hosted.
-- Stryker mutation scope covers pure math/validation/parsing modules (`src/lib/format.ts`, `rates.ts`, `charts.ts`, `receipt.ts`, `site.ts`, and the pure `src/lib/data/` calculation/validation modules). Download/IO orchestration, schemas/constants and editorial copy are excluded and protected by `data:verify`, `astro check` and architecture checks instead.
+- Stryker mutation scope covers pure math/validation/parsing and view-model modules (`src/lib/format.ts`, `rates.ts`, `charts.ts`, `receipt.ts`, `questions.ts`, `explorers.ts`, `site/*.ts`, and the pure `src/lib/data/` calculation/validation modules). Download/IO orchestration, schemas/constants and editorial copy are excluded and protected by `data:verify`, schema parsing, `astro check` and architecture checks instead.

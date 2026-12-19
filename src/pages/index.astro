@@ -21,7 +21,6 @@ import {
   buildScoreSparks,
   buildSiteSummary,
 } from "@/lib/site";
-import type { RateCode, Series } from "@/lib/types";
 
 const labour = loadLabourData();
 const questions = loadQuestionsData();
@@ -31,7 +30,8 @@ const history = buildHistoryModel(labour);
 const provinces = buildProvinceModels(labour, summary);
 const industry = buildIndustryModel(labour);
 
-const canadaRates = labour.rates.Canada as Record<RateCode, Series>;
+const canadaRates = labour.rates.Canada;
+if (!canadaRates) throw new Error("Missing Canada rates series");
 const ratioSeries = labour.ratio.Canada ?? [];
 const generatedLabel = formatDateLabel(labour.meta.generated_at);
 const generatedDay = generatedLabel.replace(/ \d{4}$/, "");

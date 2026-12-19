@@ -9,7 +9,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview --port 8080",
     "check": "astro check",
-    "lint": "biome check src scripts astro.config.mjs vitest.config.ts stryker.config.json && bun scripts/check-architecture.ts",
+    "lint": "biome check --error-on-warnings src scripts astro.config.mjs vitest.config.ts stryker.config.json && bun scripts/check-architecture.ts",
     "lint:fix": "biome check --write src scripts astro.config.mjs vitest.config.ts",
     "test": "vitest run",
     "test:mutate": "stryker run",

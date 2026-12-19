@@ -64,15 +64,17 @@ function customProvinceData(
     clone.ratio[item.geo] = item.ratioSeries;
     clone.lfs[item.geo] = {
       unemployment: [["2026-11", 100]],
-      unemployment_rate: item.lfsSeries ?? [["2026-11", 5.5]],
+      unemployment_rate: item.lfsSeries
+        ? [...item.lfsSeries]
+        : [["2026-11", 5.5]],
     };
     clone.rates[item.geo] = {
       ...canadaRates,
-      R8: item.r8Series ?? [["2026-11", 6.2]],
+      R8: item.r8Series ? [...item.r8Series] : [["2026-11", 6.2]],
     };
     clone.jv[item.geo] = {
       vacancies: [["2026-09", 10]],
-      vacancy_rate: item.jvSeries ?? [["2026-09", 2.5]],
+      vacancy_rate: item.jvSeries ? [...item.jvSeries] : [["2026-09", 2.5]],
     };
   }
   return clone;
