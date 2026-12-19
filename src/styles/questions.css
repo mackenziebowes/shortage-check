@@ -199,10 +199,6 @@
   text-align: right;
   white-space: nowrap;
 }
-.q-table th:first-child,
-.q-table td:first-child {
-  text-align: left;
-}
 .q-table thead th {
   font-family: var(--mono);
   font-size: 9px;
@@ -218,17 +214,9 @@
   white-space: normal;
   line-height: 1.25;
 }
-.q-table tbody tr:last-child th,
-.q-table tbody tr:last-child td {
-  border-bottom: 0;
-}
 .q-context-table td:last-child,
 .q-context-table th:last-child {
   background: rgba(20, 32, 26, 0.045);
-}
-.q-context-table td strong {
-  color: var(--red-deep);
-  font-weight: 650;
 }
 .q-th-sub {
   font-size: 8px;
@@ -310,9 +298,6 @@
 .q-r5-table td:nth-child(3) {
   font-weight: 600;
 }
-.q-r5-table td:last-child strong {
-  color: var(--red-deep);
-}
 
 .q-takeaway {
   background: var(--ink);
@@ -355,9 +340,6 @@
   line-height: 1.5;
   color: #d7e0d7;
 }
-.q-takeaway .q-big-caption strong {
-  color: var(--cream);
-}
 .q-small {
   margin: 12px 0 0;
   font-size: 12.2px;
@@ -384,9 +366,6 @@
   color: var(--red-deep);
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
-}
-.q-caveat a:hover {
-  color: var(--ink);
 }
 
 /* Why R5 moves aside */
@@ -669,8 +648,31 @@
   text-underline-offset: 2px;
   text-decoration-thickness: 1px;
 }
+.q-caveat a:hover {
+  color: var(--ink);
+}
 .q-qa a:hover {
   color: var(--ink);
+}
+
+/* Higher-specificity rules moved below lower-specificity ones without changing the cascade. */
+.q-table th:first-child,
+.q-table td:first-child {
+  text-align: left;
+}
+.q-table tbody tr:last-child th,
+.q-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.q-context-table td strong {
+  color: var(--red-deep);
+  font-weight: 650;
+}
+.q-takeaway .q-big-caption strong {
+  color: var(--cream);
+}
+.q-r5-table td:last-child strong {
+  color: var(--red-deep);
 }
 
 /* Responsive */
